@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Notidem — Settings</title>
+  <title>Notidem: Settings</title>
   <link rel="stylesheet" href="tokens.css" />
   <link rel="stylesheet" href="options.css" />
 </head>
@@ -68,9 +68,9 @@
         </div>
       </div>
       <div class="card mini-card">
-        <div class="mini-row"><span class="muted">AI provider</span><strong id="side-provider">—</strong></div>
+        <div class="mini-row"><span class="muted">AI provider</span><strong id="side-provider">-</strong></div>
         <div class="mini-row"><span class="muted">Drafts saved</span><strong id="side-drafts">0</strong></div>
-        <div class="mini-row"><span class="muted">Language</span><strong id="side-language">—</strong></div>
+        <div class="mini-row"><span class="muted">Language</span><strong id="side-language">-</strong></div>
       </div>
     </aside>
 
@@ -81,7 +81,7 @@
       <section class="section" id="section-profile" data-section="profile">
         <div class="card">
           <div class="card-head"><h2>Intro</h2><span class="badge info">Used in every draft</span></div>
-          <p class="muted">Who is writing? Keep it short and true — this is quiet context, never pasted into a comment.</p>
+          <p class="muted">Who is writing? Keep it short and true: this is quiet context, never pasted into a comment.</p>
 
           <div class="grid-2">
             <div>
@@ -135,7 +135,7 @@
           <div class="card-head"><h2>Portfolio &amp; links</h2>
             <button class="btn btn-secondary sm" id="add-link" type="button">+ Add link</button>
           </div>
-          <p class="muted">Projects, website, GitHub, talks, articles. Mentioned only when directly relevant — never as self-promotion.</p>
+          <p class="muted">Projects, website, GitHub, talks, articles. Mentioned only when directly relevant, never as self-promotion.</p>
           <div class="links" id="links-list"></div>
         </div>
       </section>
@@ -164,7 +164,7 @@
 
         <div class="card">
           <div class="card-head"><h2>Writing samples</h2><span class="badge info">Big quality boost</span></div>
-          <p class="muted">Paste 1–3 comments or posts you actually wrote. Notidem mimics the rhythm and word choice — not the content.</p>
+          <p class="muted">Paste 1–3 comments or posts you actually wrote. Notidem mimics the rhythm and word choice, not the content.</p>
           <textarea id="samples" class="textarea" data-field="samples" rows="6" maxlength="1500"
             placeholder="Paste a few of your own comments here, one per paragraph."></textarea>
         </div>
@@ -174,7 +174,7 @@
       <section class="section" id="section-ai" data-section="ai">
         <div class="card">
           <div class="card-head"><h2>AI provider</h2></div>
-          <p class="muted">Bring your own key. Choose which model writes your drafts — Groq and Gemini have free tiers.</p>
+          <p class="muted">Bring your own key. Choose which model writes your drafts. Groq and Gemini have free tiers.</p>
           <div class="providers" id="providers"></div>
           <div class="row-actions">
             <button class="btn btn-primary" id="save-keys" type="button">Save keys</button>
@@ -186,9 +186,10 @@
           <h3>How your keys are protected</h3>
           <ul class="checks">
             <li>Encrypted at rest on this device (AES-GCM) before being saved.</li>
-            <li>Stored only in this browser's local storage — never synced to the cloud.</li>
+            <li>Stored only in this browser's local storage, never synced to the cloud.</li>
             <li>Sent straight to the AI provider you choose; they never pass through our servers.</li>
             <li>Never written to logs or the console, and never exposed to the pages you visit.</li>
+            <li>When you click Generate, the text you are replying to and your profile (including enabled files and links) go to that provider, under its own privacy terms.</li>
           </ul>
           <p class="muted small">No browser extension can fully protect a key against malware already running on your computer. For maximum safety, use a scoped key with a low spend limit, and remove it when you're done.</p>
         </div>
@@ -198,8 +199,8 @@
       <section class="section" id="section-networks" data-section="networks">
         <div class="card">
           <div class="card-head"><h2>Networks</h2></div>
-          <p class="muted">Where the Notidem button shows up. <strong>Quick draft</strong> in the toolbar popup already works on any site — select text, generate, copy.</p>
-          <p class="muted">Want the in-page button on another network? Vote for it — we build the most requested ones first.</p>
+          <p class="muted">Where the Notidem button shows up. <strong>Quick draft</strong> in the toolbar popup already works on any site: select text, generate, copy.</p>
+          <p class="muted">Want the in-page button on another network? Vote for it to tell us which one matters to you.</p>
           <div class="platforms" id="platforms"></div>
           <p class="muted small vote-note" id="vote-note"></p>
         </div>
@@ -231,7 +232,7 @@
             <div>
               <label class="field-label" for="language">Draft language</label>
               <select id="language" class="select">
-                <option value="auto">Auto — same as the post</option>
+                <option value="auto">Auto (same as the post)</option>
                 <option>English</option>
                 <option>Portuguese</option>
                 <option>Spanish</option>
@@ -295,7 +296,7 @@
       </div>
       <div class="card about">
         <p><span class="logo sm">N</span> <strong>Notidem</strong> <span class="muted" id="version"></span></p>
-        <p class="muted small">The opposite of “idem”. Drafts only — you always review and post yourself.</p>
+        <p class="muted small">The opposite of “idem”. Drafts only. You always review and post yourself.</p>
         <p class="small links-row">
           <a href="https://paulpessoa.github.io/notidem/privacy.html" target="_blank" rel="noopener">Privacy</a> ·
           <a href="https://paulpessoa.github.io/notidem/support.html" target="_blank" rel="noopener">Support</a> ·

@@ -1,5 +1,5 @@
 // src/ui/options.js
-import { storage, LIMITS, uid } from '../lib/storage.js';
+import { storage, LIMITS, uid, sanitizeProfile } from '../lib/storage.js';
 import { PROVIDERS, PROVIDER_ORDER } from '../providers/registry.js';
 import { PLATFORMS, PLATFORM_ORDER, STATUS_LABEL } from '../lib/platforms.js';
 import { composeProfile, GOALS, GOAL_PRESETS, TONE_PRESETS } from '../lib/prompt.js';
@@ -38,11 +38,24 @@ function saveProfile(patch, { quiet = false } = {}) {
   Object.assign(profile, patch);
   clearTimeout(saveTimer);
   saveTimer = setTimeout(async () => {
-    profile = await storage.setProfile(profile);
+    saveTimer = null;
+    await storage.setProfile(profile);
     if (!quiet) toast('Saved');
   }, 450);
   refreshDerived();
 }
+
+function cancelPendingSave() {
+  clearTimeout(saveTimer);
+  saveTimer = null;
+}
+
+// Closing the tab right after typing must not lose the last edit.
+window.addEventListener('pagehide', () => {
+  if (!saveTimer) return;
+  cancelPendingSave();
+  storage.setProfile(profile);
+});
 
 async function savePrefs(patch) {
   Object.assign(prefs, patch);
@@ -128,10 +141,11 @@ function bindEmoji() {
   const seg = $('emoji-seg');
   const set = (v) => seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.value === v)));
   set(profile.emoji || 'match');
-  seg.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+  // onclick, not addEventListener: this runs again after import and reset.
+  seg.querySelectorAll('button').forEach((b) => { b.onclick = () => {
     set(b.dataset.value);
     saveProfile({ emoji: b.dataset.value });
-  }));
+  }; });
 }
 
 // ---- Context files -----------------------------------------------------------
@@ -279,10 +293,10 @@ function renderLinks() {
   }
   box.innerHTML = links.map((l) => `
     <div class="link-row" data-id="${l.id}">
-      <input class="input" data-k="label" maxlength="60" placeholder="Label (e.g. Notidem — open-source extension)" value="${esc(l.label)}" />
+      <input class="input" data-k="label" maxlength="60" placeholder="Label (e.g. Notidem, open-source extension)" value="${esc(l.label)}" />
       <input class="input url" data-k="url" type="url" maxlength="300" placeholder="https://…" value="${esc(l.url)}" />
       <button class="btn btn-tertiary sm" data-k="remove" type="button" aria-label="Remove link">✕</button>
-      <input class="input note" data-k="note" maxlength="200" placeholder="Why it matters (optional) — e.g. 4k users, built with React" value="${esc(l.note)}" />
+      <input class="input note" data-k="note" maxlength="200" placeholder="Why it matters (optional), e.g. built with React" value="${esc(l.note)}" />
     </div>`).join('');
   box.querySelectorAll('.link-row').forEach((row) => {
     const id = row.dataset.id;
@@ -372,9 +386,9 @@ async function renderPlatforms() {
     const p = PLATFORMS[id];
     const votes = interest[id]?.count || 0;
     const foot = p.status === 'soon'
-      ? `<button class="btn btn-secondary sm vote" type="button" data-id="${id}" title="Sends 1 anonymous click">${votes ? 'Vote again' : 'I want this'}</button>
+      ? `<button class="btn btn-secondary sm vote" type="button" data-id="${id}" title="${analyticsConfigured() ? 'Sends 1 anonymous click' : 'Saved only in this browser'}">${votes ? 'Vote again' : 'I want this'}</button>
          ${votes ? `<span class="voted">✓ You voted${votes > 1 ? ` ×${votes}` : ''}</span>` : ''}`
-      : `<span class="muted small">${p.status === 'beta' ? 'Works today — layout may change.' : 'Fully supported.'}</span>`;
+      : `<span class="muted small">${p.status === 'beta' ? 'Works today, but the site layout may change.' : 'Fully supported.'}</span>`;
     return `
       <div class="platform">
         <span class="glyph" style="background:${p.color}">${esc(p.glyph)}</span>
@@ -389,7 +403,7 @@ async function renderPlatforms() {
   box.querySelectorAll('.vote').forEach((btn) => btn.addEventListener('click', async () => {
     btn.disabled = true;
     await chrome.runtime.sendMessage({ type: MSG.VOTE_PLATFORM, payload: { platform: btn.dataset.id, surface: 'options' } });
-    toast(`Thanks! Vote for ${PLATFORMS[btn.dataset.id].name} counted`);
+    toast(`Vote for ${PLATFORMS[btn.dataset.id].name} ${analyticsConfigured() ? 'sent' : 'saved in this browser'}`);
     renderPlatforms();
   }));
   $('vote-note').textContent = analyticsConfigured()
@@ -433,7 +447,7 @@ async function renderHistory() {
 
   const list = $('history-list');
   if (!items.length) {
-    list.innerHTML = `<div class="card empty">${all.length ? 'Nothing matches your search.' : 'No drafts yet. Use Notidem on LinkedIn or X and hit <strong>Insert</strong> or <strong>Copy</strong> — drafts are saved here.'}</div>`;
+    list.innerHTML = `<div class="card empty">${all.length ? 'Nothing matches your search.' : 'No drafts yet. Use Notidem on LinkedIn or X and hit <strong>Insert</strong> or <strong>Copy</strong>. Drafts are saved here.'}</div>`;
     return;
   }
   list.innerHTML = items.map((it) => {
@@ -505,7 +519,8 @@ $('import-file').addEventListener('change', async (e) => {
     const data = JSON.parse(await file.text());
     if (data?.app !== 'notidem' || !data.profile) throw new Error('not a Notidem profile export');
     if (!confirm('Replace your current profile, voice, links and files with this backup?')) return;
-    profile = await storage.setProfile({ ...data.profile, version: 2 });
+    cancelPendingSave();
+    profile = await storage.setProfile(sanitizeProfile(data.profile));
     hydrateProfileUI();
     toast('Profile imported');
   } catch (err) {
@@ -515,6 +530,7 @@ $('import-file').addEventListener('change', async (e) => {
 
 $('reset-all').addEventListener('click', async () => {
   if (!confirm('Delete your profile, files, keys, preferences, votes and history? This cannot be undone.')) return;
+  cancelPendingSave();
   await storage.clearAll();
   await hydrate();
   toast('All data cleared');
@@ -552,7 +568,7 @@ async function refreshDerived() {
 
   const keys = await storage.getApiKeys();
   const hasKey = Boolean(keys[prefs.provider]);
-  $('side-provider').textContent = `${PROVIDERS[prefs.provider]?.label || '—'}${hasKey ? '' : ' (no key)'}`;
+  $('side-provider').textContent = `${PROVIDERS[prefs.provider]?.label || 'None'}${hasKey ? '' : ' (no key)'}`;
   $('side-language').textContent = prefs.language === 'auto' ? 'Auto' : prefs.language;
   $('side-drafts').textContent = String((await storage.getHistory()).length);
 

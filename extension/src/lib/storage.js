@@ -108,6 +108,43 @@ export function migrateProfile(raw) {
   return out;
 }
 
+const FILE_KINDS = ['resume', 'portfolio', 'notes', 'other'];
+
+// A backup file is outside input: keep only known fields with the right types.
+// Ids end up in HTML attributes, so anything unexpected gets a fresh one.
+export function sanitizeProfile(input) {
+  const src = input && typeof input === 'object' ? input : {};
+  const str = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
+  const strings = (v, max) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string').slice(0, max).map((x) => x.slice(0, 40)) : []);
+  const objects = (v, max) => (Array.isArray(v) ? v.filter((x) => x && typeof x === 'object').slice(0, max) : []);
+  const id = (v) => (typeof v === 'string' && /^[a-z0-9]{1,40}$/i.test(v) ? v : uid());
+  return {
+    version: 2,
+    name: str(src.name, 200),
+    headline: str(src.headline, 300),
+    bio: str(src.bio, 8000),
+    expertise: strings(src.expertise, 15),
+    goals: strings(src.goals, 20),
+    goalsNote: str(src.goalsNote, 1000),
+    tone: str(src.tone, 4000),
+    toneTags: strings(src.toneTags, 20),
+    avoid: str(src.avoid, 1000),
+    samples: str(src.samples, 4000),
+    emoji: ['never', 'match', 'sometimes'].includes(src.emoji) ? src.emoji : 'match',
+    links: objects(src.links, LIMITS.LINKS).map((l) => ({
+      id: id(l.id), label: str(l.label, 60), url: str(l.url, 300), note: str(l.note, 200),
+    })),
+    files: objects(src.files, LIMITS.FILES).map((f) => ({
+      id: id(f.id),
+      name: str(f.name, 200) || 'file.txt',
+      kind: FILE_KINDS.includes(f.kind) ? f.kind : 'other',
+      text: str(f.text, LIMITS.FILE_CHARS),
+      enabled: f.enabled !== false,
+      addedAt: str(f.addedAt, 40),
+    })),
+  };
+}
+
 async function getProfile() {
   const raw = await get(KEYS.PROFILE);
   const profile = migrateProfile(raw);
@@ -168,7 +205,10 @@ async function getHistory() { return get(KEYS.HISTORY); }
 async function addHistoryEntry(entry) {
   const history = await getHistory();
   const withId = { platform: 'linkedin', ...entry, id: Date.now() };
-  const next = [withId, ...history].slice(0, HISTORY_LIMIT);
+  // Copy then Insert of the same draft is one history entry, not two.
+  const [last, ...older] = history;
+  const repeated = last && ['comment', 'kind', 'platform', 'postUrl'].every((k) => last[k] === withId[k]);
+  const next = [withId, ...(repeated ? older : history)].slice(0, HISTORY_LIMIT);
   await set(KEYS.HISTORY, next);
   return withId;
 }

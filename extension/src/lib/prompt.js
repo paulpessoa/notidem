@@ -102,14 +102,14 @@ export function composeProfile(profile) {
   const links = (profile.links || []).filter((l) => l.url || l.label);
   if (links.length) {
     parts.push('Portfolio and links (mention ONLY when directly relevant, never as self-promotion):\n' +
-      links.map((l) => `- ${l.label || l.url}${l.url && l.label ? ` (${l.url})` : ''}${l.note ? ` — ${l.note}` : ''}`).join('\n'));
+      links.map((l) => `- ${l.label || l.url}${l.url && l.label ? ` (${l.url})` : ''}${l.note ? `: ${l.note}` : ''}`).join('\n'));
   }
 
   let head = parts.join('\n');
   const files = (profile.files || []).filter((f) => f.enabled && f.text?.trim());
   let budget = MAX_PROFILE_CHARS - head.length;
-  if (files.length && budget > 300) {
-    const share = Math.floor(budget / files.length) - 60;
+  const share = Math.floor(budget / files.length) - 60;
+  if (files.length && budget > 300 && share > 0) {
     const blocks = files.map((f) =>
       `[${FILE_KIND_LABEL[f.kind] || FILE_KIND_LABEL.other}: ${f.name}]\n${f.text.trim().slice(0, share)}`
     );
@@ -276,6 +276,7 @@ export function buildMessageUserPrompt({ transcript, otherName }) {
 // Models sometimes wrap the answer in quotes despite instructions.
 export function cleanOutput(text) {
   let t = (text || '').trim();
-  if (/^["“].*["”]$/s.test(t)) t = t.slice(1, -1).trim();
+  // Only when one pair wraps everything: '"A" is not "B"' must stay as it is.
+  if (/^["“][^"“”]*["”]$/.test(t)) t = t.slice(1, -1).trim();
   return t;
 }

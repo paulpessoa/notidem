@@ -68,3 +68,5 @@ body { width: 380px; background: var(--canvas); }
 .pp-glyph.live .tag { background: var(--ok); }
 .pp-glyph.beta .tag { background: var(--gold); }
 .pp-glyph.voted .tag { background: var(--blue); }
+
+.pp-sends { margin: 6px 0 0; font-size: 11px; line-height: 1.4; color: var(--ink-3, #6b7280); }
