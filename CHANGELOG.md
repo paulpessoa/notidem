@@ -6,6 +6,7 @@ First store release since 1.0.0. It includes everything in 2.0.0, which was neve
 
 ### Fixed
 - Default models were retired or scheduled for shutdown by their providers. Now: Groq `openai/gpt-oss-120b`, Gemini `gemini-3.5-flash-lite`, OpenAI `gpt-6-luna`. Claude stays on `claude-haiku-4-5`.
+- Long LinkedIn conversations lost their newest messages before reaching the model.
 - A draft could be inserted twice in editors that repaint after the paste event.
 - X: the button no longer appears in the new-post dialog, replying to a tweet behind it.
 - The in-page button comes back when the site re-renders the toolbar.

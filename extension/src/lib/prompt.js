@@ -266,7 +266,8 @@ export function buildMessageUserPrompt({ transcript, otherName }) {
   return [
     `Here is the recent conversation between the user and ${who}:`,
     '"""',
-    (transcript || '').slice(0, MAX_TRANSCRIPT_CHARS).trim(),
+    // A long thread loses its oldest messages: the reply is to the newest one.
+    (transcript || '').slice(-MAX_TRANSCRIPT_CHARS).trim(),
     '"""',
     '',
     `Write the user's next message in reply to ${who}. Output only that message.`,

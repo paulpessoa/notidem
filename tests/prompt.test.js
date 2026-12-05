@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { composeProfile, cleanOutput } from '../extension/src/lib/prompt.js';
+import { composeProfile, cleanOutput, buildMessageUserPrompt } from '../extension/src/lib/prompt.js';
 
 test('quotes are stripped only when they wrap the whole draft', () => {
   assert.equal(cleanOutput('"Nice point."'), 'Nice point.');
@@ -12,4 +12,10 @@ test('a nearly full profile does not let one file crowd out the budget', () => {
   const out = composeProfile({ bio: 'b'.repeat(5600), files });
   assert.ok(!out.includes('zzz'));
   assert.ok(out.length <= 6000);
+});
+
+test('a long conversation keeps the newest messages', () => {
+  const out = buildMessageUserPrompt({ transcript: `oldest ${'x'.repeat(4000)} newest question` });
+  assert.ok(out.includes('newest question'));
+  assert.ok(!out.includes('oldest'));
 });
