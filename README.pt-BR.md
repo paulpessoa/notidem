@@ -8,7 +8,7 @@ Extensão de código aberto para o Chrome que ajuda a escrever respostas especí
 
 É para quem quer responder melhor do que "ótimo post" sem entregar a conta a um robô.
 
-**No ar:** [site do projeto](https://paulpessoa.github.io/notidem/) · [Chrome Web Store](https://chromewebstore.google.com/detail/eidmbbkdaelapnapieiglooellefjmld) (publica a versão 1.0.0; a 2.0 está neste repositório) · [vídeo de demonstração](https://www.youtube.com/watch?v=DzhSNTzGL8o)
+**No ar:** [site do projeto](https://paulpessoa.github.io/notidem/) · [Chrome Web Store](https://chromewebstore.google.com/detail/eidmbbkdaelapnapieiglooellefjmld) (publica a versão 1.0.0; a 2.1 está neste repositório) · [vídeo de demonstração](https://www.youtube.com/watch?v=DzhSNTzGL8o)
 
 ## Capturas
 
@@ -43,17 +43,18 @@ Manifest V3, JavaScript puro, Web Crypto API, pdf.js incluído no repositório. 
 4. Nas configurações, adicione a chave de um provedor e preencha o perfil.
 
 ```bash
-bash scripts/build.sh          # confere a sintaxe e gera dist/notidem-v2.0.0.zip (precisa de zip)
-node scripts/smoke-test.mjs    # teste em Chromium sem janela (precisa de playwright)
+npm test                       # unit tests (Node 22.2+, no dependencies)
+npm run build                  # confere a sintaxe e gera dist/notidem-v2.1.0.zip
+npm run smoke                  # teste em Chromium sem janela (precisa de playwright)
 ```
 
 ## Estado e próximos passos
 
-- A versão 2.0.0 está no repositório; a loja ainda entrega a 1.0.0.
-- O teste de fumaça passa as primeiras etapas e estoura o tempo ao gerar o rascunho. Ainda não está verde.
-- Os seletores do LinkedIn e do X foram testados só em páginas locais.
+- A versão 2.1.0 está no repositório, ainda não publicada; a loja entrega a 1.0.0.
+- Testes de unidade e teste de fumaça em Chromium sem janela passam, com páginas locais e provedor simulado.
+- Os sites reais (LinkedIn e X) e as APIs dos provedores precisam de conferência manual: [docs/RELEASE.md](docs/RELEASE.md).
 - pdf.js 3.11.174 com a CVE-2024-4367 mitigada (`isEvalSupported: false`); falta atualizar a versão.
-- Próximos: teste verde, conferência manual nos sites reais, novas imagens para a loja, publicar a 2.0.
+- Próximos: conferência manual, publicar a 2.1, atualizar o pdf.js.
 
 ## Contribuir e licença
 

@@ -1,38 +1,30 @@
-# Notidem 2.0 release notes
+# Releasing Notidem
 
-## What is in 2.0
+What changed in each version is in [`../CHANGELOG.md`](../CHANGELOG.md).
 
-- LinkedIn-style redesign (system font, white cards, `#0a66c2`, dark mode) across popup, settings and the in-page panel (Shadow DOM, follows the host's dark theme, never posts).
-- Networks: LinkedIn live (comments and messages), X / Twitter beta (replies, 280-char counter). Instagram, Facebook, Reddit, YouTube, Threads, Bluesky, TikTok are "Coming soon" with an "I want this" vote.
-- Quick draft in the popup, on any site, using `activeTab` + `scripting` to read the selection only on click.
-- Context: profile, up to 8 files (PDF/TXT/MD), portfolio links, "What the AI sees", strength meter. Voice editor. History search/filter/export. Profile export/import without keys.
-- Gemini model is now `gemini-2.5-flash`. v1 profiles migrate automatically.
-- Analytics (GA4 Measurement Protocol) built but disabled: see [`ANALYTICS.md`](ANALYTICS.md).
-- New permissions: `activeTab`, `scripting`, content scripts on x.com / twitter.com. CSP `connect-src` adds google-analytics.com (unused while disabled). Removed `web_accessible_resources` and bundled fonts. Package about 448 KB.
+## Steps
 
-## How to release
-
-1. Check out the merged `main` (code PR first, then docs PR).
-2. Confirm `version` in `extension/manifest.json` (2.0.0).
-3. `bash scripts/build.sh` creates `dist/notidem-v2.0.0.zip` (not committed).
-4. `node scripts/smoke-test.mjs` (needs playwright; link it with `ln -s "$(npm root -g)" scripts/node_modules`).
-5. Do the manual QA below.
-6. In the Chrome Web Store dashboard, upload the zip and fill the listing using [`STORE-LISTING.md`](STORE-LISTING.md).
-7. Tag the release on GitHub and attach the zip. The site's download button currently points to the source archive of `main`.
+1. Raise `version` in `extension/manifest.json` and add the changelog entry.
+2. `npm test`, then `npm run build` (writes `dist/notidem-vX.Y.Z.zip`, not committed).
+3. `npm run smoke`. It needs `playwright` and a Chromium build; `PLAYWRIGHT` and `CHROMIUM` can point to existing installs.
+4. Do the manual QA below.
+5. Push, so the public privacy policy matches the build you are about to submit.
+6. Upload the zip in the Chrome Web Store dashboard and fill the listing from [`STORE-LISTING.md`](STORE-LISTING.md).
 
 ## Manual QA (do before submitting)
 
-- [ ] LinkedIn, logged in: feed comment, reply to a comment, message reply. Button appears, draft generates, Copy and Insert work, nothing is posted.
-- [ ] X, logged in: reply on a post and in a thread. Counter stops at 280.
-- [ ] Quick draft on a few unrelated sites (select text, popup, generate, copy).
-- [ ] Dark mode on host and in settings.
-- [ ] Upgrade path: load v1 profile data, update to 2.0, profile intact.
 - [ ] Each of the four AI providers returns a draft with a real key.
+- [ ] LinkedIn, logged in: feed comment, reply to a comment, message reply. In the message reply, check that your own messages are not attributed to the other person.
+- [ ] LinkedIn: Copy and Insert work, the text appears exactly once, nothing is posted.
+- [ ] X, logged in: reply on a post and in a thread. The new-post window shows no button.
+- [ ] Quick draft on a few unrelated sites.
+- [ ] Dark mode on the host site and in settings.
+- [ ] Update from the published 1.0.0: profile, keys, preferences and history are intact.
 - [ ] "Clear all data" and profile export/import.
 
 ## Known limitations
 
-- X changes its DOM often. Selectors for LinkedIn and X were tested only against fixtures in the smoke test, not against the live, logged-in sites. A manual check is required, and X is labelled beta for this reason.
+- LinkedIn and X change their DOM often. Selectors are tested only against the fixtures in `scripts/fixtures/`.
 - Networks marked "Coming soon" have no in-page button; only Quick draft works there.
-- Store screenshots are from v1 and need to be redone.
-- Analytics is disabled until a GA4 ID and secret are configured, so votes are only counted locally for now.
+- Analytics is disabled until configured, so network votes stay in the browser.
+- Provider model ids are fixed in `extension/src/providers/registry.js` and get retired over time.

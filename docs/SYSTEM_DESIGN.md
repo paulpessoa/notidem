@@ -69,13 +69,13 @@ Content scripts reach settings only through messages to the worker.
 - Permissions: `storage`, `activeTab`, `scripting`, four provider hosts, content scripts on LinkedIn and X.
 - API keys are encrypted at rest. The encryption key material is stored in the same local storage, so this protects against casual reading only, not against local malware (`extension/src/lib/crypto.js`).
 - Analytics code sends nothing while the ID and secret are empty; parameters are allow-listed (`extension/src/lib/analytics.js`).
-- Weak points: the Gemini key travels as a URL query parameter (`extension/src/providers/clients.js`); post text is untrusted input to the model, mitigated only by human review; values that are not an encryption envelope are accepted as legacy plain text keys.
+- Weak points: post text is untrusted input to the model, mitigated only by human review; values that are not an encryption envelope are accepted as legacy plain text keys.
 
 See [SECURITY.md](SECURITY.md), [PRIVACY.md](PRIVACY.md) and [PERMISSIONS.md](PERMISSIONS.md).
 
 ## Operation and cost
 
-Runs in the user's browser; the project site is on GitHub Pages. Model usage is billed to the user's provider account. There is no monitoring, and no CI in the repository.
+Runs in the user's browser; the project site is on GitHub Pages. Model usage is billed to the user's provider account. There is no monitoring, and no CI in the repository. Tests run locally (`tests/`, `scripts/smoke-test.mjs`).
 
 ## Limits and scale
 
@@ -85,7 +85,7 @@ The first thing to break is DOM selectors on LinkedIn and X. Then fixed model na
 
 | Milestone | Value to the user | Done when |
 |---|---|---|
-| Green smoke test in CI | Fewer broken releases | `scripts/smoke-test.mjs` passes on every pull request |
-| Publish 2.0 | Store users get the current version | Store listing shows 2.0 after manual QA |
+| Tests in CI | Fewer broken releases | `npm test` and `npm run smoke` pass on every pull request |
+| Publish 2.1 | Store users get working default models | Store listing shows 2.1 after manual QA |
 | Upgrade pdf.js | Removes the old vulnerable major | Version 4 or later loaded as a module, PDF import verified |
 | Next in-page network | Wider use | One network moves from "soon" to beta |

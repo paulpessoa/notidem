@@ -8,9 +8,9 @@ Most people reply with "idem", "great post!", or "totally agree". Those replies 
 
 > Notidem is a drafting assistant, not an automation tool. It never posts, sends, or acts on your behalf. You read every draft, edit it, and send it yourself.
 
-**Live:** [project site](https://paulpessoa.github.io/notidem/) · [Chrome Web Store listing](https://chromewebstore.google.com/detail/eidmbbkdaelapnapieiglooellefjmld) (publishes version 1.0.0; version 2.0 lives in this repository) · [README em português](README.pt-BR.md)
+**Live:** [project site](https://paulpessoa.github.io/notidem/) · [Chrome Web Store listing](https://chromewebstore.google.com/detail/eidmbbkdaelapnapieiglooellefjmld) (publishes version 1.0.0; version 2.1 lives in this repository) · [README em português](README.pt-BR.md)
 
-**Version 2.0** brings a LinkedIn-style redesign (with dark mode), X / Twitter support, richer context (files and links), a voice editor, and a Quick draft that works on any website.
+**Version 2** brings a LinkedIn-style redesign (with dark mode), X / Twitter support, richer context (files and links), a voice editor, and a Quick draft that works on any website.
 
 ---
 
@@ -39,7 +39,7 @@ Captured from the unpacked 2.0 extension with fictional data. The panel is shown
 - **Quick draft on any site.** Select text on any page, open the Notidem popup, and generate a draft. The selection is read only when you click, using `activeTab`, with no always-on access.
 - **Your context.** Add a profile (name, headline, about, expertise, goals), up to 8 context files (PDF, TXT, MD; each toggleable) and portfolio links. Settings shows "What the AI sees": the exact context sent with each request, plus a context-strength meter. Notidem uses it as quiet background; it does not paste it back.
 - **Your voice.** Tone presets, a style description, phrases to avoid, an emoji policy and writing samples.
-- **Bring your own key.** OpenAI, Anthropic, Gemini (`gemini-2.5-flash`) or Groq. Your key is encrypted on your device and sent only to the provider you choose.
+- **Bring your own key.** OpenAI, Anthropic, Gemini or Groq (model ids in `extension/src/providers/registry.js`). Your key is encrypted on your device and sent only to the provider you choose.
 - **History and portability.** Search, filter and export your drafts; export/import your profile (never including keys); clear everything in one click.
 
 ### Supported networks
@@ -97,7 +97,7 @@ Notidem is an assistant, not a bot. Social networks' terms (LinkedIn's and X's i
 
 ## Install
 
-The [Chrome Web Store](https://chromewebstore.google.com/detail/eidmbbkdaelapnapieiglooellefjmld) currently serves version 1.0.0. To run version 2.0 from source:
+The [Chrome Web Store](https://chromewebstore.google.com/detail/eidmbbkdaelapnapieiglooellefjmld) currently serves version 1.0.0. To run version 2.1 from source:
 
 1. Clone this repository (or download the [source archive](https://github.com/paulpessoa/notidem/archive/refs/heads/main.zip) and unzip it).
 2. Open `chrome://extensions` in Chrome and turn on **Developer mode**.
@@ -122,17 +122,18 @@ Inserting uses a synthetic paste event so text goes through the site's own edito
 ## Build and test
 
 ```bash
-bash scripts/build.sh          # syntax check, then dist/notidem-v2.0.0.zip (needs zip)
-node scripts/smoke-test.mjs    # headless Chromium smoke test (needs playwright)
+npm test                       # unit tests (Node 22.2+, no dependencies)
+npm run build                  # syntax check, then dist/notidem-v2.1.0.zip
+npm run smoke                  # headless Chromium smoke test (needs playwright)
 ```
 
-There is nothing to install to run the extension itself. The smoke test needs `playwright`; if it is installed globally, link it: `ln -s "$(npm root -g)" scripts/node_modules`.
+There is nothing to install to run the extension itself. The smoke test needs `playwright` and a Chromium build; set `PLAYWRIGHT` (path to its `index.mjs`) and `CHROMIUM` (browser binary) to reuse an existing install.
 
 ## Status
 
-- Version 2.0.0 in this repository; the store still serves 1.0.0.
-- The smoke test currently passes its first steps and then times out while generating a draft, most likely in the network mock for service worker requests. It is not green.
-- Selectors for LinkedIn and X are tested against local fixtures only. Check the real, logged-in sites by hand before releasing (see [`docs/RELEASE-v2.md`](docs/RELEASE-v2.md)).
+- Version 2.1.0 in this repository, not yet published; the store still serves 1.0.0.
+- Unit tests and the headless Chromium smoke test pass. The smoke test uses local fixtures and a mocked provider.
+- Selectors for LinkedIn and X and the real provider APIs have to be checked by hand before releasing (see [`docs/RELEASE.md`](docs/RELEASE.md)).
 - pdf.js 3.11.174 is vendored. CVE-2024-4367 is mitigated with `isEvalSupported: false`; upgrading to 4.x or later (ES modules) is pending.
 - The images in `extension/store-assets/` predate the 2.0 redesign.
 
@@ -144,7 +145,7 @@ There is nothing to install to run the extension itself. The smoke test needs `p
 - **Per-context profiles**: different voices for when you're a candidate, a recruiter, in sales, or networking.
 - **Optional hosted AI**: an opt-in credits model where the key lives on a server and never in the browser. Bring-your-own-key stays free and open forever.
 
-Next steps: make the smoke test pass, manual QA on the live sites, new store screenshots, publish 2.0, upgrade pdf.js. See [`docs/ROADMAP.md`](docs/ROADMAP.md).
+Next steps: manual QA on the live sites, publish 2.1, upgrade pdf.js. See [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ---
 
@@ -152,9 +153,9 @@ Next steps: make the smoke test pass, manual QA on the live sites, new store scr
 
 Design notes: [`docs/SYSTEM_DESIGN.md`](docs/SYSTEM_DESIGN.md).
 
-Manifest V3, vanilla JavaScript (build only packages a zip), Web Crypto API for at-rest encryption, strict Content Security Policy, and a small permission set: `storage`, `activeTab`, `scripting`, the four AI provider hosts, and content scripts on LinkedIn and X only. Package is about 448 KB. The full source is here for you to audit. See [`docs/PERMISSIONS.md`](docs/PERMISSIONS.md).
+Manifest V3, vanilla JavaScript (the build only packages a zip), Web Crypto API for at-rest encryption, strict Content Security Policy, and a small permission set: `storage`, `activeTab`, `scripting`, the four AI provider hosts, and content scripts on LinkedIn and X only. The full source is here for you to audit. See [`docs/PERMISSIONS.md`](docs/PERMISSIONS.md).
 
-More docs: [`docs/ANALYTICS.md`](docs/ANALYTICS.md) · [`docs/STORE-LISTING.md`](docs/STORE-LISTING.md) · [`docs/RELEASE-v2.md`](docs/RELEASE-v2.md)
+More docs: [`docs/ANALYTICS.md`](docs/ANALYTICS.md) · [`docs/STORE-LISTING.md`](docs/STORE-LISTING.md) · [`docs/RELEASE.md`](docs/RELEASE.md)
 
 ---
 
