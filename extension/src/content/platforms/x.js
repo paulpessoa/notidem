@@ -21,10 +21,12 @@
   // in the same dialog; on a /status/ page it's the last tweet rendered above
   // the inline composer.
   function findTargetTweet(editor) {
+    // A dialog without a tweet is the "new post" composer: never borrow a tweet
+    // from the timeline behind it.
     const dialog = editor.closest('[role="dialog"]');
     if (dialog) {
       const inDialog = [...dialog.querySelectorAll('article[data-testid="tweet"]')];
-      if (inDialog.length) return inDialog[inDialog.length - 1];
+      return inDialog[inDialog.length - 1] || null;
     }
     const top = editor.getBoundingClientRect().top;
     let best = null;
@@ -67,7 +69,7 @@
     name: 'X',
     trigger: 'floating',
     maxChars: 280,
-    matches: (host) => ['x.com', 'twitter.com', 'mobile.twitter.com', 'mobile.x.com'].includes(host),
+    matches: (host) => host === 'x.com',
     findEditors,
     // Only replies for now: a composer with no tweet above it is a new post.
     detectMode: (editor) => (findTargetTweet(editor) ? 'comment' : null),

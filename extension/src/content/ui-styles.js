@@ -158,6 +158,7 @@
 .btn.push { margin-left: auto; }
 .status { padding: 0 16px 12px; font-size: 12px; color: var(--ink-3); min-height: 16px; }
 .status.ok { color: var(--ok); }
+.sends { font-size: 11px; color: var(--ink-3); margin: 6px 0 0; }
 [hidden] { display: none !important; }
 `;
 })();

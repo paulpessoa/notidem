@@ -47,6 +47,16 @@
         }
         return '';
       },
+      // Did the draft show up in the editor? Rich editors split lines into
+      // blocks, so compare without whitespace, and require one more occurrence
+      // than before so older text never counts as a successful insert.
+      draftLanded(before, after, text) {
+        const flat = (s) => String(s || '').replace(/\s+/g, '');
+        const probe = flat(text).slice(0, 24);
+        if (!probe) return false;
+        const count = (s) => flat(s).split(probe).length - 1;
+        return count(after) > count(before);
+      },
       placeholderOf(el) {
         return (
           el.getAttribute('aria-label') ||

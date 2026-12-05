@@ -14,7 +14,10 @@
 <script>
 document.querySelector('[data-testid="tweetTextarea_0"]').addEventListener('paste', (e) => {
   e.preventDefault();
-  e.target.textContent += e.clipboardData.getData('text/plain');
+  // Like React-based editors, repaint only after the event has returned.
+  const el = e.currentTarget;
+  const text = e.clipboardData.getData('text/plain');
+  setTimeout(() => { el.textContent += text; }, 30);
 });
 </script>
 </body></html>
