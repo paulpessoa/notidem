@@ -53,7 +53,7 @@
 /* ---- Panel ------------------------------------------------------------ */
 .panel {
   width: min(400px, calc(100vw - 16px));
-  max-height: min(640px, calc(100vh - 16px));
+  max-height: min(700px, calc(100vh - 16px));
   display: flex; flex-direction: column;
   background: var(--surface); border-radius: 12px; box-shadow: var(--shadow);
   overflow: hidden;
@@ -158,7 +158,7 @@
 .btn.push { margin-left: auto; }
 .status { padding: 0 16px 12px; font-size: 12px; color: var(--ink-3); min-height: 16px; }
 .status.ok { color: var(--ok); }
-.sends { font-size: 11px; color: var(--ink-3); margin: 6px 0 0; }
+.sends { font-size: 11px; color: var(--ink-3); margin: 0; padding: 6px 16px 0; }
 [hidden] { display: none !important; }
 `;
 })();

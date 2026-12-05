@@ -142,6 +142,8 @@ if (!sys.includes('Ask one thoughtful') || !sys.includes('Paul Pessoa') || !sys.
 else ok('prompt has goal, profile and platform');
 await li.waitForTimeout(400);
 await li.screenshot({ path: path.join(SHOTS, 'linkedin-panel.png') });
+const note = li.locator('.notidem-host >> .sends');
+if (!(await note.isVisible()) || !(await note.textContent()).includes('Groq')) fail('send notice missing'); else ok('panel says what is sent, and to whom');
 await li.locator('.notidem-host >> .insert').click();
 await li.waitForTimeout(200);
 const inEditor = await li.textContent('.ql-editor');

@@ -252,8 +252,8 @@
             <p class="hint">Pick a goal and generate a draft. You review it before anything is posted. <span class="kbd">Ctrl</span> + <span class="kbd">Enter</span></p>
           </div>
           <div class="counter"></div>
-          <p class="sends">${esc(sendsNote(ctx.mode))}</p>
         </div>
+        <p class="sends">${esc(sendsNote(ctx.mode))}</p>
         <footer class="foot">
           <button class="btn primary generate" type="button">Generate</button>
           <button class="btn ghost regen" type="button" hidden>Regenerate</button>
