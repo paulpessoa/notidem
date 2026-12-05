@@ -1,0 +1,60 @@
+# Notidem
+
+[Read in English](README.md)
+
+**O oposto de "idem".**
+
+Extensão de código aberto para o Chrome que ajuda a escrever respostas específicas no LinkedIn e no X (e um rascunho rápido em qualquer site) com IA, na sua voz e com o seu contexto. Ela nunca publica nem envia nada: você lê, edita e envia.
+
+É para quem quer responder melhor do que "ótimo post" sem entregar a conta a um robô.
+
+**No ar:** [site do projeto](https://paulpessoa.github.io/notidem/) · [Chrome Web Store](https://chromewebstore.google.com/detail/eidmbbkdaelapnapieiglooellefjmld) (publica a versão 1.0.0; a 2.0 está neste repositório) · [vídeo de demonstração](https://www.youtube.com/watch?v=DzhSNTzGL8o)
+
+## Capturas
+
+| Configurações | Popup (rascunho rápido) |
+|---|---|
+| ![Configurações com perfil fictício](docs/screenshots/settings.png) | ![Popup com o rascunho rápido](docs/screenshots/popup.png) |
+
+![Painel de rascunho sobre uma página de teste local](docs/screenshots/panel-fixture.png)
+
+Capturas da extensão 2.0 com dados fictícios. O painel aparece sobre a página de teste de `scripts/fixtures/`, não sobre o site real.
+
+## O que faz
+
+- Comentários e respostas na própria página (LinkedIn; X em beta, com contador de 280 caracteres) e respostas em mensagens do LinkedIn.
+- Rascunho rápido no popup, em qualquer site, lendo a seleção só quando você clica.
+- Perfil, até 8 arquivos de contexto (PDF, TXT, MD), links, editor de voz e histórico.
+- Chave própria: OpenAI, Anthropic, Gemini ou Groq. Não existe servidor do Notidem.
+
+## Privacidade e segurança
+
+A chave é usada só no service worker, fica cifrada (AES-GCM) em `chrome.storage.local` e vai apenas para o provedor escolhido. Limite honesto: o material da cifra fica no mesmo armazenamento, então isso não protege contra um programa malicioso rodando no seu computador. Estatísticas de uso estão desligadas nesta versão. Detalhes em [PRIVACY](docs/PRIVACY.md), [SECURITY](docs/SECURITY.md) e [PERMISSIONS](docs/PERMISSIONS.md).
+
+## Stack
+
+Manifest V3, JavaScript puro, Web Crypto API, pdf.js incluído no repositório. O build só gera o zip. Desenho do sistema (em inglês): [docs/SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md).
+
+## Como rodar
+
+1. Clone o repositório (ou baixe o [código em zip](https://github.com/paulpessoa/notidem/archive/refs/heads/main.zip)).
+2. Abra `chrome://extensions` e ligue o **Modo do desenvolvedor**.
+3. Clique em **Carregar sem compactação** e escolha a pasta `extension/`.
+4. Nas configurações, adicione a chave de um provedor e preencha o perfil.
+
+```bash
+bash scripts/build.sh          # confere a sintaxe e gera dist/notidem-v2.0.0.zip (precisa de zip)
+node scripts/smoke-test.mjs    # teste em Chromium sem janela (precisa de playwright)
+```
+
+## Estado e próximos passos
+
+- A versão 2.0.0 está no repositório; a loja ainda entrega a 1.0.0.
+- O teste de fumaça passa as primeiras etapas e estoura o tempo ao gerar o rascunho. Ainda não está verde.
+- Os seletores do LinkedIn e do X foram testados só em páginas locais.
+- pdf.js 3.11.174 com a CVE-2024-4367 mitigada (`isEvalSupported: false`); falta atualizar a versão.
+- Próximos: teste verde, conferência manual nos sites reais, novas imagens para a loja, publicar a 2.0.
+
+## Contribuir e licença
+
+Issues e pull requests são bem-vindos. Falhas de segurança: veja [SECURITY](docs/SECURITY.md). Licença [MIT](LICENSE). Projeto independente, sem vínculo com LinkedIn, X ou outras redes.

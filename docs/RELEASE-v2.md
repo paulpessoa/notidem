@@ -14,11 +14,11 @@
 
 1. Check out the merged `main` (code PR first, then docs PR).
 2. Confirm `version` in `extension/manifest.json` (2.0.0).
-3. `bash scripts/build.sh` creates `dist/notidem-v2.0.0.zip` and `docs/notidem-v2.0.zip`.
+3. `bash scripts/build.sh` creates `dist/notidem-v2.0.0.zip` (not committed).
 4. `node scripts/smoke-test.mjs` (needs playwright; link it with `ln -s "$(npm root -g)" scripts/node_modules`).
 5. Do the manual QA below.
 6. In the Chrome Web Store dashboard, upload the zip and fill the listing using [`STORE-LISTING.md`](STORE-LISTING.md).
-7. Tag the release on GitHub and attach the zip; the site's download button points to `docs/notidem-v2.0.zip`.
+7. Tag the release on GitHub and attach the zip. The site's download button currently points to the source archive of `main`.
 
 ## Manual QA (do before submitting)
 
@@ -36,23 +36,3 @@
 - Networks marked "Coming soon" have no in-page button; only Quick draft works there.
 - Store screenshots are from v1 and need to be redone.
 - Analytics is disabled until a GA4 ID and secret are configured, so votes are only counted locally for now.
-
-## Continuation prompt
-
-Copy and paste this into a new AI session:
-
-```
-Continue the Notidem v2.0 release in paulpessoa/notidem.
-Read HANDOFF.md and docs/RELEASE-v2.md first.
-Branches: code is on claude/extension-modern-redesign-uskpur (base main);
-docs are on claude/docs-v2-release (base the code branch). Merge code first, then docs.
-Check `git log` on both branches to see what is done.
-Rebuild with `bash scripts/build.sh` (outputs dist/notidem-v2.0.0.zip and docs/notidem-v2.0.zip)
-and test with `node scripts/smoke-test.mjs` (needs playwright; link global node_modules into scripts/node_modules).
-Open items:
-1. Manual QA on real, logged-in LinkedIn and X (selectors were only tested against fixtures).
-2. New Chrome Web Store screenshots at 1280x800 (current ones are from v1).
-3. Enable GA4 when ready, following docs/ANALYTICS.md, then update the privacy docs and the store form.
-4. Add in-page support for the most-voted "Coming soon" network.
-Commit in small focused commits and push; do not open a PR unless asked.
-```

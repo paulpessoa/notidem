@@ -99,7 +99,7 @@ Note for reviewers: the text the user sends to an AI provider is transferred at 
 
 - [ ] Version in `extension/manifest.json` is higher than the published one.
 - [ ] `bash scripts/build.sh` ran cleanly; `node scripts/smoke-test.mjs` passes.
-- [ ] Upload `dist/notidem-v2.0.0.zip` (or the identical `docs/notidem-v2.0.zip`).
+- [ ] Upload `dist/notidem-v2.0.0.zip`.
 - [ ] Paste the short and detailed descriptions above; set the category (Productivity) and language.
 - [ ] Screenshots: the files in the repo's store assets are from v1 and show the old design. Capture new ones at 1280x800 (or 640x400) of the new popup, settings page, and the in-page panel on LinkedIn and X.
 - [ ] Icon 128x128 present in the package (it is).
