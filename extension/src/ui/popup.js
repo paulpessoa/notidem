@@ -6,6 +6,7 @@ import { storage } from '../lib/storage.js';
 import { MSG } from '../lib/messages.js';
 import { GOALS } from '../lib/prompt.js';
 import { analyticsConfigured } from '../lib/analytics-config.js';
+import { hasXAccess } from '../lib/x-access.js';
 import { PLATFORMS, PLATFORM_ORDER, STATUS_LABEL, platformFromUrl } from '../lib/platforms.js';
 
 const $ = (id) => document.getElementById(id);
@@ -13,12 +14,14 @@ let tab = null;
 let platform = '';
 let page = { postAuthor: '', postUrl: '' };
 let lastMax = 0;
+let xOn = false;
 
 init();
 
 async function init() {
   [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   platform = platformFromUrl(tab?.url || '');
+  xOn = await hasXAccess();
 
   const [prefs, status, interest] = await Promise.all([
     storage.getPrefs(),
@@ -69,18 +72,22 @@ function renderSite(interest) {
       <div class="pp-site-text">Works on any site: select the text you're replying to, generate, copy.</div>`;
     return;
   }
-  const text = {
+  let text = {
     live: 'Look for the <strong>Notidem</strong> button under any comment or message box.',
     beta: 'Look for the <strong>Notidem</strong> button in the reply toolbar. Beta: tell us if it breaks.',
     soon: 'The in-page button is coming soon. Quick draft below already works here.',
   }[p.status];
   const voted = interest[platform]?.count;
+  const xOff = platform === 'x' && !xOn;
+  if (xOff) text = 'X is off. Turn it on in Settings to get the Notidem button here. Quick draft below works without it.';
   box.innerHTML = `
     <span class="glyph" style="background:${p.color}">${esc(p.glyph)}</span>
     <div class="pp-site-name">${esc(p.name)} <span class="badge ${p.status}">${STATUS_LABEL[p.status]}</span></div>
     <div class="pp-site-text">${text}</div>
+    ${xOff ? '<button class="btn btn-secondary sm" id="enable-x" type="button">Turn on X in Settings</button>' : ''}
     ${p.status === 'soon' ? `<button class="btn btn-secondary sm" id="vote" type="button" title="${voteNote()}">${voted ? '✓ Voted, vote again' : `I want Notidem on ${esc(p.name)}`}</button>` : ''}`;
   $('vote')?.addEventListener('click', () => vote(platform));
+  $('enable-x')?.addEventListener('click', () => openSection('networks'));
 }
 
 function renderGlyphs(interest) {

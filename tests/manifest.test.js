@@ -16,8 +16,11 @@ test('version and store text limits', () => {
 
 test('permissions stay at the reviewed set', () => {
   assert.deepEqual(manifest.permissions, ['storage', 'activeTab', 'scripting']);
-  assert.deepEqual(manifest.content_scripts.flatMap((c) => c.matches), ['https://www.linkedin.com/*', 'https://x.com/*']);
+  assert.deepEqual(manifest.content_scripts.flatMap((c) => c.matches), ['https://www.linkedin.com/*']);
   assert.equal(manifest.host_permissions.length, 4);
+  // X is on demand: never a static host, so updating never shows a new warning.
+  assert.ok(!manifest.host_permissions.some((h) => h.includes('x.com')));
+  assert.deepEqual(manifest.optional_host_permissions, ['https://x.com/*']);
 });
 
 test('CSP allows exactly the hosts the build can talk to', () => {
@@ -44,4 +47,10 @@ test('every file the manifest references exists', () => {
     ...manifest.content_scripts.flatMap((c) => c.js),
   ];
   for (const ref of refs) assert.ok(fs.existsSync(url(ref)), ref);
+});
+
+test('the X content script registered on demand lists files that exist', async () => {
+  const { X_SCRIPT_FILES, X_ORIGINS } = await import('../extension/src/lib/x-access.js');
+  assert.deepEqual(X_ORIGINS, manifest.optional_host_permissions);
+  for (const f of X_SCRIPT_FILES) assert.ok(fs.existsSync(url(f)), f);
 });

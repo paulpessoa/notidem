@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.1.1 (not yet published)
+
+### Changed
+- X (x.com) support is now optional. The manifest declares it only under `optional_host_permissions`, so installing or updating shows no new permission warning. "Turn on X" in Settings, Networks asks Chrome for access on click and registers the X content script; "Turn off X" or revoking the permission removes it. If access is declined, X stays off with a clear message and nothing errors. Quick draft keeps working on x.com.
+- Each AI provider now has an editable model id in Settings. Empty means the built-in default. If a custom model is gone, Notidem retries once with the default; if the default is gone, the error says so and points to the setting. Model ids are validated before use.
+- Docs and store text: X is optional and asked on demand; keys stay on the device.
+
+### Note for users who enabled X in 2.1.0
+Turn X on once in Settings, Networks after updating (the access is now requested on demand).
+
 ## 2.1.0 (not yet published)
 
 First store release since 1.0.0. It includes everything in 2.0.0, which was never published to the Chrome Web Store.

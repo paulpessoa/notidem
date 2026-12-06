@@ -42,7 +42,7 @@ test('errors are readable and never echo the key', async () => {
   reply(429, {});
   await assert.rejects(run, /rate limit or quota/);
   reply(404, {});
-  await assert.rejects(run, /did not find the model/);
+  await assert.rejects(run, /does not exist or is no longer available/);
   reply(400, { error: { message: `bad value ${KEY}` } });
   await assert.rejects(run, (e) => e.message === 'bad value [key]');
 });
@@ -53,4 +53,31 @@ test('network failures and timeouts get their own message', async () => {
   await assert.rejects(run, /Could not reach Groq/);
   globalThis.fetch = async () => { throw new DOMException('t', 'TimeoutError'); };
   await assert.rejects(run, /took too long/);
+});
+
+test('a custom model is sent; a retired one falls back to the default once', async () => {
+  const bodies = [];
+  globalThis.fetch = async (_url, init) => {
+    const body = JSON.parse(init.body);
+    bodies.push(body.model);
+    return body.model === 'gone-model'
+      ? new Response(JSON.stringify({ error: { message: 'The model `gone-model` does not exist' } }), { status: 404 })
+      : new Response(JSON.stringify(REPLY.groq), { status: 200 });
+  };
+  assert.equal(await generateComment({ provider: 'groq', apiKey: KEY, system: 's', user: 'u', model: 'gone-model' }), 'ok');
+  assert.deepEqual(bodies, ['gone-model', PROVIDERS.groq.model]);
+  bodies.length = 0;
+  await generateComment({ provider: 'groq', apiKey: KEY, system: 's', user: 'u', model: 'my/custom-1' });
+  assert.deepEqual(bodies, ['my/custom-1']);
+});
+
+test('an invalid model id is ignored, and a default that is gone gives a clear message', async () => {
+  const calls = reply(200, REPLY.groq);
+  await generateComment({ provider: 'groq', apiKey: KEY, system: 's', user: 'u', model: '../../x y' });
+  assert.equal(calls[0].body.model, PROVIDERS.groq.model);
+  reply(400, { error: { message: 'The model has been decommissioned' } });
+  await assert.rejects(
+    () => generateComment({ provider: 'groq', apiKey: KEY, system: 's', user: 'u' }),
+    /does not exist or is no longer available/,
+  );
 });

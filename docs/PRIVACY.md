@@ -23,6 +23,14 @@ Notidem is built so that your data stays with you. This document explains exactl
 | Quick draft: your text selection on any site | Read when you open the popup or click "Use selected text" (`activeTab`) | Only inside a generation request | The provider you chose |
 | Draft history (draft, author or contact name, first line of the post, page address) | Local storage | Never | No one |
 
+## X (x.com) is optional
+
+Notidem does not have access to x.com by default. It asks Chrome for that access only when you click "Turn on X" in Settings, and you can turn it off in the same place or from chrome://extensions. Without it, Notidem reads nothing on x.com, except the text you select when you open the popup (Quick draft, `activeTab`). With it, the data in the table above (post text and author name) is read only when you click Generate and goes only to the provider you chose.
+
+## Choosing the model
+
+You can type the model id for each provider in Settings. It is stored locally and sent only to that provider as part of the request. Provider model names change over time; if one is retired, Notidem tells you and falls back to its built-in default.
+
 ## Anonymous usage statistics
 
 Disabled in this build. The extension ships with no analytics measurement ID or secret, so it sends nothing to any analytics service. If a future version enables it, this is how it works:

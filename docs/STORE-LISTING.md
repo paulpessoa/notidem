@@ -44,12 +44,12 @@ Notidem is independent and not affiliated with or endorsed by LinkedIn, X or any
 ## What's new in 2.1 (since 1.0.0)
 
 - New LinkedIn-style design with dark mode.
-- X / Twitter support (beta).
+- X / Twitter support (beta), optional: off by default, Chrome asks for access to x.com only when you turn it on in Settings.
 - Quick draft: generate a reply from selected text on any website.
 - Richer context: profile, up to 8 files, portfolio links, and a view of exactly what the AI sees.
 - Voice editor: tone presets, phrases to avoid, emoji policy, writing samples.
 - History search, filter and export; profile export and import (without keys).
-- Updated AI models (the ones used by 1.0.0 were retired by their providers) and clearer error messages.
+- Updated AI models (the ones used by 1.0.0 were retired by their providers), a model field you can edit per provider, and clearer error messages.
 - Existing 1.0.0 profiles, keys, preferences and history are kept.
 
 ## Single purpose
@@ -66,7 +66,9 @@ Help the user write reply drafts (comments, replies, messages) with an AI provid
 
 **Host permissions (api.openai.com, api.anthropic.com, generativelanguage.googleapis.com, api.groq.com)**: Lets the background worker send the generation request directly to the AI provider the user chose, with the user's own key. No other servers are contacted.
 
-**Content scripts on linkedin.com and x.com**: Detect the comment box or composer, add the Notidem button and panel, read the visible post or conversation when the user clicks Generate, and insert the draft the user approves. They run on those sites only.
+**Content script on linkedin.com**: Detects the comment box or composer, adds the Notidem button and panel, reads the visible post or conversation when the user clicks Generate, and inserts the draft the user approves. It runs on that site only.
+
+**Optional host permission x.com**: Not granted at install or update. Requested with chrome.permissions.request only when the user clicks "Turn on X" in Settings. Once granted, the same content script is registered on x.com to do the same as on LinkedIn. If the user declines, X stays off and the rest of the extension works.
 
 **Remote code**: No. All code is in the package, and a strict Content Security Policy forbids loading remote code.
 
@@ -96,7 +98,7 @@ Note for reviewers: the text the user sends to an AI provider is transferred at 
 
 - [ ] Version in `extension/manifest.json` is higher than the published one.
 - [ ] `npm test`, `npm run build` and `npm run smoke` pass.
-- [ ] Upload `dist/notidem-v2.1.0.zip`.
+- [ ] Upload `dist/notidem-v2.1.1.zip`.
 - [ ] Paste the short and detailed descriptions above; set the category (Productivity) and language.
 - [ ] Screenshots: the files in the repo's store assets are from v1 and show the old design. Capture new ones at 1280x800 (or 640x400) of the new popup, settings page, and the in-page panel on LinkedIn and X.
 - [ ] Icon 128x128 present in the package (it is).
