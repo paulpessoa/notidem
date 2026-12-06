@@ -23,21 +23,20 @@ Used by the popup's **Quick draft**. When you click the Notidem toolbar icon, Ch
 
 ## `scripting`
 
-Used together with `activeTab` to run a tiny read-only function in the current tab that returns the selected text (`window.getSelection()`). It is only called after you click in the popup. Without `activeTab`, `scripting` cannot touch any page.
+Used together with `activeTab` to run a tiny read-only function in the current tab that returns the selected text (`window.getSelection()`). It is called when you open the popup (to prefill the box) or click "Use selected text". Nothing leaves the browser until you click Generate. Without `activeTab`, `scripting` cannot touch any page.
 
 ## Content scripts on LinkedIn and X
 
 ```
 https://www.linkedin.com/*
-https://x.com/*, https://twitter.com/*
-https://mobile.x.com/*, https://mobile.twitter.com/*
+https://x.com/*
 ```
 
 These run the script that detects the comment box or composer, adds the Notidem button, reads the visible text when you click Generate, and inserts the draft you approve. They do not run anywhere else. Other networks marked "Coming soon" have no content script.
 
 ## Content Security Policy and `connect-src`
 
-Extension pages may connect only to the four AI providers and to `https://www.google-analytics.com`. The last entry is used only if anonymous analytics is configured in the build; in the current build it is not (the measurement ID and secret are empty), so no request to that host is ever made. See [`PRIVACY.md`](PRIVACY.md) and [`ANALYTICS.md`](ANALYTICS.md).
+Extension pages may connect only to the four AI providers. Anonymous analytics is not configured in this build, so the analytics host is not listed. A test keeps the two in step. See [`PRIVACY.md`](PRIVACY.md) and [`ANALYTICS.md`](ANALYTICS.md).
 
 ## What Notidem does NOT request
 

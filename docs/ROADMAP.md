@@ -4,6 +4,9 @@ Notidem's direction, roughly in order. Nothing here is a promise of dates — it
 
 ## Shipped
 
+### v2.1
+- Current model ids for Groq, Gemini and OpenAI, readable provider errors, safer draft insertion. See [`../CHANGELOG.md`](../CHANGELOG.md).
+
 ### v2.0
 - LinkedIn-style redesign with dark mode, for the popup, settings and in-page panel.
 - **X / Twitter (beta):** in-page replies with a 280-character counter.

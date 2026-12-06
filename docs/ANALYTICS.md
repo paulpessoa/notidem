@@ -6,7 +6,7 @@ This guide explains, step by step, how to turn it on later so you can see which 
 
 ## What gets sent once enabled
 
-- **Votes** ("I want this" button): one event named `platform_interest` with `platform` (e.g. `instagram`) and `surface` (`popup` or `settings`). The button says it sends 1 anonymous click, so this is sent whenever analytics is configured.
+- **Votes** ("I want this" button): one event named `platform_interest` with `platform` (e.g. `instagram`) and `surface` (`popup` or `settings`). When analytics is configured the button says it sends 1 anonymous click, so this is sent whenever analytics is configured.
 - **Other events** (`install`, `update`, `panel_open`, `generate`, `generate_error`, `draft_used`): only if the user turns on **Share anonymous usage stats** in Settings. Off by default.
 - Every event carries only: a random install ID, the extension version, and allow-listed values (`platform`, `mode`, `goal`, `length`, `provider`, `surface`, `status`).
 - Never sent: post text, drafts, profile, URLs, names, API keys.
@@ -42,10 +42,12 @@ export const ANALYTICS = {
 
 Note: the secret ships inside the extension and is visible to anyone who unzips it. That is normal for Measurement Protocol. The worst case is someone sending fake events, so treat the numbers as indicative, and you can rotate the secret in GA4 at any time.
 
+Then add `https://www.google-analytics.com` to `connect-src` in `extension/manifest.json`. `npm test` fails if you forget.
+
 ### 5. Bump the version and build
 1. Raise `version` in `extension/manifest.json` (for example `2.1.0`).
-2. Run `bash scripts/build.sh`.
-3. Run `node scripts/smoke-test.mjs`.
+2. Run `npm test` and `npm run build`.
+3. Run `npm run smoke`.
 
 ### 6. Update the legal text before publishing
 1. `docs/PRIVACY.md` and `docs/privacy.html`: change "disabled in this build" to say that analytics is now active (votes always; usage stats opt-in).

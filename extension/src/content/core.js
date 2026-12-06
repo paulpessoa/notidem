@@ -24,7 +24,6 @@
     TRACK: 'TRACK',
   };
 
-  const MARK = 'data-notidem-ready';
   const FALLBACK_GOALS = {
     comment: { insight: 'Add an insight', experience: 'Share an experience', question: 'Ask a question', support: 'Agree & build on it', contrarian: 'Respectful counter-point' },
     message: { reply: 'Reply in context', thank: 'Thank / acknowledge', schedule: 'Propose a next step', answer: 'Answer their question', decline: 'Politely decline' },
@@ -33,6 +32,8 @@
   const ICON_CLOSE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 
   let panel = null; // { host, root, editor, ctx, anchor }
+  const triggers = new WeakMap(); // editor -> its button host
+  const owners = new WeakMap();   // button host -> editor it drafts into
 
   // ---- Shadow-DOM helper --------------------------------------------------
 
@@ -83,17 +84,23 @@
 
   function scan() {
     adapter.findEditors().forEach((editor) => {
-      if (editor.getAttribute(MARK)) return;
+      // Sites re-render toolbars: put the button back if it was thrown away.
+      if (triggers.get(editor)?.isConnected) return;
       const mode = adapter.detectMode(editor);
       if (!mode) return; // not ready / not supported — retry on next scan
-      if (injectTrigger(editor, mode)) editor.setAttribute(MARK, '1');
+      const trigger = injectTrigger(editor, mode);
+      if (trigger) triggers.set(editor, trigger);
     });
   }
 
   function injectTrigger(editor, mode) {
     const host = adapter.inlineHost(editor, mode);
-    if (!host) return false;
-    if (host.querySelector(':scope > .notidem-host')) return true; // avoid dup
+    if (!host) return null;
+    const existing = host.querySelector(':scope > .notidem-host');
+    if (existing) {
+      if (owners.get(existing)?.isConnected) return existing; // avoid dup
+      existing.remove(); // left over from an editor that no longer exists
+    }
 
     const { host: el, wrap } = shadowHost('span');
     const compact = adapter.id !== 'linkedin';
@@ -115,7 +122,8 @@
       openPanel(btn, editor, ctx);
     });
     host.appendChild(el);
-    return true;
+    owners.set(el, editor);
+    return el;
   }
 
   // ---- Panel ---------------------------------------------------------------
@@ -157,9 +165,16 @@
     if (!panel || panel.host !== host) return;
     if (status) {
       renderGoals(status);
+      wrap.querySelector('.sends').textContent = sendsNote(ctx.mode, status.providerLabel);
       if (!status.hasKey || !status.hasProfile) renderSetup(status);
     }
     send({ type: MSG.TRACK, payload: { name: 'panel_open', params: { platform: adapter.id, mode: ctx.mode } } });
+  }
+
+  // Said next to the button, before anything leaves the browser.
+  function sendsNote(mode, providerLabel) {
+    const what = mode === 'message' ? 'this conversation' : 'this post';
+    return `Generate sends ${what} and your profile to ${providerLabel || 'your AI provider'}, using your key.`;
   }
 
   function pressOne(btn) {
@@ -185,7 +200,7 @@
   function renderSetup(status) {
     const box = panel.wrap.querySelector('.setup');
     const missing = [!status.hasProfile && 'a short profile', !status.hasKey && `an API key for ${status.providerLabel}`].filter(Boolean);
-    box.innerHTML = `<span class="logo">N</span><div>Almost there — add ${missing.join(' and ')} so drafts sound like you. <button type="button" class="link">Finish setup →</button></div>`;
+    box.innerHTML = `<span class="logo">N</span><div>Almost there: add ${missing.join(' and ')} so drafts sound like you. <button type="button" class="link">Finish setup →</button></div>`;
     box.hidden = false;
     box.querySelector('.link').onclick = () =>
       send({ type: MSG.OPEN_OPTIONS, payload: { section: status.hasProfile ? 'ai' : 'profile' } });
@@ -238,6 +253,7 @@
           </div>
           <div class="counter"></div>
         </div>
+        <p class="sends">${esc(sendsNote(ctx.mode))}</p>
         <footer class="foot">
           <button class="btn primary generate" type="button">Generate</button>
           <button class="btn ghost regen" type="button" hidden>Regenerate</button>
@@ -252,11 +268,15 @@
     if (e.key === 'Escape') { e.preventDefault(); closePanel(); return; }
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
       e.preventDefault();
-      if (panel.draft) insert(); else generate();
+      // From the instruction box the user wants a (new) draft, not an insert.
+      const typingInstruction = e.target.classList?.contains('custom');
+      if (panel.draft && !typingInstruction) insert(); else generate();
     }
   }
 
   async function generate() {
+    if (!panel || panel.busy) return;
+    const current = panel;
     const { wrap, editor, ctx } = panel;
     const $ = (s) => wrap.querySelector(s);
     const isMsg = ctx.mode === 'message';
@@ -284,6 +304,7 @@
       }
     }
 
+    current.busy = true;
     const out = $('.out');
     out.dataset.state = 'loading';
     out.innerHTML = '<div class="loading" aria-label="Drafting"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>';
@@ -302,7 +323,8 @@
         : { postText: ctx.postText, postAuthor: ctx.postAuthor }),
     };
     const resp = await send({ type: isMsg ? MSG.GENERATE_MESSAGE : MSG.GENERATE, payload });
-    if (!panel || panel.wrap !== wrap) return;
+    current.busy = false;
+    if (panel !== current) return;
     ['.generate', '.regen', '.copy', '.insert'].forEach((s) => ($(s).disabled = false));
 
     if (!resp || !resp.ok) {
@@ -360,7 +382,7 @@
     const text = currentDraft();
     if (!text) return;
     try { await navigator.clipboard.writeText(text); setStatus('✓ Copied to clipboard', 'ok'); }
-    catch { setStatus('Could not copy — select the text and press Ctrl/Cmd+C.'); }
+    catch { setStatus('Could not copy. Select the text and press Ctrl/Cmd+C.'); }
     saveHistory(text, 'copy');
   }
 
@@ -386,67 +408,75 @@
 
   // ---- Insert into the site's editor -----------------------------------------
 
-  function insert() {
+  async function insert() {
     const text = currentDraft();
-    if (!text) return;
-    const { editor } = panel;
+    if (!text || panel.busy) return;
+    const current = panel;
+    const { editor } = current;
+    current.busy = true;
+    saveHistory(text, 'insert');
 
-    editor.focus();
-    // Move the caret to the end of any existing content (append, don't overwrite).
-    try {
-      const range = document.createRange();
-      range.selectNodeContents(editor);
-      range.collapse(false);
-      const sel = window.getSelection();
-      sel.removeAllRanges();
-      sel.addRange(range);
-    } catch (_) {}
-
-    const probe = text.slice(0, 12);
-    const landed = () => (editor.innerText || '').includes(probe);
-    let inserted = false;
-
-    // Strategy 1 — synthetic paste. Quill, ProseMirror and Draft.js intercept
-    // paste and route the text through their internal document model, keeping
-    // the model and DOM in sync. Writing to the DOM directly would desync them.
-    try {
+    const focusAtEnd = () => {
+      editor.focus();
+      // Move the caret to the end of any existing content (append, don't overwrite).
+      try {
+        const range = document.createRange();
+        range.selectNodeContents(editor);
+        range.collapse(false);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+      } catch (_) {}
+    };
+    const before = editor.innerText || '';
+    const landed = () => N.util.draftLanded(before, editor.innerText || '', text);
+    // Some editors repaint after the event returns. Checking too early would
+    // run the next strategy as well and insert the draft twice.
+    const settle = () => new Promise((r) => setTimeout(r, 120));
+    const transfer = () => {
       const dt = new DataTransfer();
       dt.setData('text/plain', text);
-      editor.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: dt }));
-      inserted = landed();
-    } catch (_) {}
+      return dt;
+    };
 
-    // Strategy 2 — beforeinput with insertFromPaste (Input Events spec).
-    if (!inserted) {
+    // Each strategy returns true when the editor claimed the event, in which
+    // case no other strategy may run.
+    const strategies = [
+      // 1. Synthetic paste. Quill, ProseMirror and Draft.js intercept paste and
+      // route the text through their internal document model.
+      () => !editor.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: transfer() })),
+      // 2. beforeinput with insertFromPaste (Input Events spec).
+      () => !editor.dispatchEvent(new InputEvent('beforeinput', { bubbles: true, cancelable: true, inputType: 'insertFromPaste', dataTransfer: transfer() })),
+      // 3. execCommand insertText: deprecated but routes through the editor's selection.
+      () => document.execCommand('insertText', false, text),
+    ];
+
+    let inserted = false;
+    for (const attempt of strategies) {
+      let claimed = false;
       try {
-        const dt = new DataTransfer();
-        dt.setData('text/plain', text);
-        editor.dispatchEvent(new InputEvent('beforeinput', {
-          bubbles: true, cancelable: true, inputType: 'insertFromPaste', dataTransfer: dt,
-        }));
+        focusAtEnd();
+        claimed = attempt();
+        await settle();
         inserted = landed();
       } catch (_) {}
-    }
-
-    // Strategy 3 — execCommand insertText: deprecated but routes through the
-    // editor's selection, so the model stays consistent.
-    if (!inserted) {
-      try {
-        document.execCommand('insertText', false, text);
-        inserted = landed();
-      } catch (_) {}
+      if (inserted || claimed) break;
     }
 
     // We deliberately never fall back to editor.textContent = text (it corrupts
     // the editor's model). If every safe path failed, copy to clipboard instead.
-    saveHistory(text, 'insert');
-    if (!inserted) {
-      try { navigator.clipboard.writeText(text); } catch (_) {}
-      setStatus('Could not auto-insert — copied to clipboard. Click the box and paste (Ctrl/Cmd+V).');
+    current.busy = false;
+    if (inserted) {
+      ['input', 'change'].forEach((ev) => editor.dispatchEvent(new Event(ev, { bubbles: true })));
+      if (panel === current) closePanel();
       return;
     }
-    ['input', 'change'].forEach((ev) => editor.dispatchEvent(new Event(ev, { bubbles: true })));
-    closePanel();
+    let copied = true;
+    try { await navigator.clipboard.writeText(text); } catch (_) { copied = false; }
+    if (panel !== current) return;
+    setStatus(copied
+      ? 'Could not auto-insert. The draft was copied: click the box and paste (Ctrl/Cmd+V).'
+      : 'Could not auto-insert. Select the draft, copy it and paste it into the box.');
   }
 
   // ---- Positioning + lifecycle ---------------------------------------------

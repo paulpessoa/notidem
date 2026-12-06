@@ -1,6 +1,6 @@
 # Privacy Policy
 
-_Last updated: October 2026_
+_Last updated: December 2026_
 
 Notidem is built so that your data stays with you. This document explains exactly what is processed, where, and why.
 
@@ -19,9 +19,9 @@ Notidem is built so that your data stays with you. This document explains exactl
 | AI provider API key | Local storage, encrypted (AES-GCM) | Only inside the request to the provider | The provider you chose |
 | Profile (name, headline, about, expertise, goals, voice settings, writing samples) | Local storage | Only as context inside a generation request | The provider you chose |
 | Context files (PDF, TXT, MD; up to 8) and portfolio links | Local storage; only the enabled ones are used | Only as context inside a generation request (links are sent as text, never fetched) | The provider you chose |
-| Post text or conversation transcript (LinkedIn, X) | Read transiently from the page | Only inside a generation request | The provider you chose |
-| Quick draft: your text selection on any site | Read once, when you click in the popup (`activeTab`) | Only inside a generation request | The provider you chose |
-| Draft history | Local storage | Never | No one |
+| Post text and author name, or conversation transcript with the other person's name and messages (LinkedIn, X) | Read transiently from the page | Only inside a generation request | The provider you chose |
+| Quick draft: your text selection on any site | Read when you open the popup or click "Use selected text" (`activeTab`) | Only inside a generation request | The provider you chose |
+| Draft history (draft, author or contact name, first line of the post, page address) | Local storage | Never | No one |
 
 ## Anonymous usage statistics
 
@@ -55,6 +55,10 @@ Because all data is local and under your control, you can exercise your rights d
 ## Third-party providers
 
 When you generate a draft, your text is sent to the AI provider you configured. Each provider has its own privacy policy and data-handling terms, which govern that request. Review the policy of whichever provider you use.
+
+## Limited Use
+
+Notidem's use of user data complies with the Chrome Web Store User Data Policy, including the Limited Use requirements. Data is used only to draft the replies you ask for. It is transferred only to the AI provider you chose, to produce that draft. It is never sold, never used for advertising or creditworthiness, and nobody at Notidem reads it, because it never reaches us.
 
 ## Contact
 

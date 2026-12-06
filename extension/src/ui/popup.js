@@ -5,6 +5,7 @@
 import { storage } from '../lib/storage.js';
 import { MSG } from '../lib/messages.js';
 import { GOALS } from '../lib/prompt.js';
+import { analyticsConfigured } from '../lib/analytics-config.js';
 import { PLATFORMS, PLATFORM_ORDER, STATUS_LABEL, platformFromUrl } from '../lib/platforms.js';
 
 const $ = (id) => document.getElementById(id);
@@ -32,6 +33,7 @@ async function init() {
 
   renderSite(interest);
   renderGlyphs(interest);
+  if (status) $('sends').textContent = `Generate sends the text above and your profile to ${status.providerLabel}, using your key.`;
   if (status && (!status.hasKey || !status.hasProfile)) renderSetup(status);
 
   $('open-options').addEventListener('click', () => chrome.runtime.openOptionsPage());
@@ -69,7 +71,7 @@ function renderSite(interest) {
   }
   const text = {
     live: 'Look for the <strong>Notidem</strong> button under any comment or message box.',
-    beta: 'Look for the <strong>Notidem</strong> button in the reply toolbar. Beta — tell us if it breaks.',
+    beta: 'Look for the <strong>Notidem</strong> button in the reply toolbar. Beta: tell us if it breaks.',
     soon: 'The in-page button is coming soon. Quick draft below already works here.',
   }[p.status];
   const voted = interest[platform]?.count;
@@ -77,7 +79,7 @@ function renderSite(interest) {
     <span class="glyph" style="background:${p.color}">${esc(p.glyph)}</span>
     <div class="pp-site-name">${esc(p.name)} <span class="badge ${p.status}">${STATUS_LABEL[p.status]}</span></div>
     <div class="pp-site-text">${text}</div>
-    ${p.status === 'soon' ? `<button class="btn btn-secondary sm" id="vote" type="button" title="Sends 1 anonymous click">${voted ? '✓ Voted — vote again' : `I want Notidem on ${esc(p.name)}`}</button>` : ''}`;
+    ${p.status === 'soon' ? `<button class="btn btn-secondary sm" id="vote" type="button" title="${voteNote()}">${voted ? '✓ Voted, vote again' : `I want Notidem on ${esc(p.name)}`}</button>` : ''}`;
   $('vote')?.addEventListener('click', () => vote(platform));
 }
 
@@ -85,7 +87,7 @@ function renderGlyphs(interest) {
   $('glyphs').innerHTML = PLATFORM_ORDER.map((id) => {
     const p = PLATFORMS[id];
     const voted = interest[id]?.count;
-    const title = p.status === 'soon' ? `${p.name} — coming soon. Click to vote${voted ? ' (voted)' : ''}` : `${p.name} — ${STATUS_LABEL[p.status]}`;
+    const title = p.status === 'soon' ? `${p.name}: coming soon. Click to vote${voted ? ' (voted)' : ''}` : `${p.name}: ${STATUS_LABEL[p.status]}`;
     return `<button class="pp-glyph ${p.status}${voted ? ' voted' : ''}" data-id="${id}" title="${esc(title)}" aria-label="${esc(title)}">
       <span class="glyph" style="background:${p.color}">${esc(p.glyph)}</span><i class="tag"></i></button>`;
   }).join('');
@@ -100,7 +102,11 @@ async function vote(id) {
   const interest = await storage.getInterest();
   renderSite(interest);
   renderGlyphs(interest);
-  toast(`Thanks! Vote for ${PLATFORMS[id].name} counted`);
+  toast(`Vote for ${PLATFORMS[id].name} ${analyticsConfigured() ? 'sent' : 'saved in this browser'}`);
+}
+
+function voteNote() {
+  return analyticsConfigured() ? 'Sends 1 anonymous click' : 'Saved only in this browser';
 }
 
 function renderSetup(status) {
@@ -223,7 +229,7 @@ async function copyResult() {
       savedAt: new Date().toISOString(),
     },
   });
-  setStatus('ok', '✓ Copied & saved to history — paste it where you want it.');
+  setStatus('ok', '✓ Copied and saved to history. Paste it where you want it.');
 }
 
 // ---- Helpers ----------------------------------------------------------------------

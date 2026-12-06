@@ -4,13 +4,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const EXT = path.resolve(here, '../extension');
 // Playwright only routes service-worker fetches with this flag.
 process.env.PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS = '1';
-const { chromium } = await import('playwright');
+// PLAYWRIGHT can point to an installation elsewhere; CHROMIUM to a browser binary.
+const { chromium } = await import(process.env.PLAYWRIGHT ? pathToFileURL(process.env.PLAYWRIGHT).href : 'playwright');
 const SHOTS = process.env.SHOTS || path.join(os.tmpdir(), 'notidem-shots');
 fs.mkdirSync(SHOTS, { recursive: true });
 
@@ -82,6 +83,40 @@ const preview = await opt.textContent('#preview');
 if (!preview.includes('Paul Pessoa') || !preview.includes('design system')) fail('preview missing profile/file text');
 else ok('"What the AI sees" preview includes profile + file');
 
+// ---- PDF import (vendored pdf.js under the extension CSP) -------------------
+const stream = 'BT /F1 12 Tf 20 100 Td (Curriculum: built design systems) Tj ET';
+const objects = [
+  '<< /Type /Catalog /Pages 2 0 R >>',
+  '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+  '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 144] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+  `<< /Length ${stream.length} >>
+stream
+${stream}
+endstream`,
+  '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+];
+let pdf = `%PDF-1.4
+`;
+const offsets = objects.map((body, i) => { const at = pdf.length; pdf += `${i + 1} 0 obj
+${body}
+endobj
+`; return at; });
+const xref = pdf.length;
+pdf += `xref
+0 6
+0000000000 65535 f 
+${offsets.map((o) => `${String(o).padStart(10, '0')} 00000 n 
+`).join('')}`;
+pdf += `trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+${xref}
+%%EOF`;
+await opt.goto(`chrome-extension://${extId}/src/ui/options.html#context`);
+await opt.setInputFiles('#file-input', { name: 'cv.pdf', mimeType: 'application/pdf', buffer: Buffer.from(pdf) });
+await opt.waitForFunction(() => document.querySelectorAll('.file').length === 2, null, { timeout: 10000 });
+if (!(await opt.textContent('#preview')).includes('built design systems')) fail('PDF text not extracted'); else ok('PDF imported and extracted');
+
 // ---- LinkedIn fixture ----------------------------------------------------
 const li = await ctx.newPage();
 li.on('pageerror', (e) => errors.push('linkedin: ' + e.message));
@@ -107,10 +142,13 @@ if (!sys.includes('Ask one thoughtful') || !sys.includes('Paul Pessoa') || !sys.
 else ok('prompt has goal, profile and platform');
 await li.waitForTimeout(400);
 await li.screenshot({ path: path.join(SHOTS, 'linkedin-panel.png') });
+const note = li.locator('.notidem-host >> .sends');
+if (!(await note.isVisible()) || !(await note.textContent()).includes('Groq')) fail('send notice missing'); else ok('panel says what is sent, and to whom');
 await li.locator('.notidem-host >> .insert').click();
 await li.waitForTimeout(200);
 const inEditor = await li.textContent('.ql-editor');
-if (!inEditor.includes('Deleting unowned')) fail('insert failed'); else ok('draft inserted into LinkedIn editor');
+const times = (s) => (s || '').split('Deleting unowned').length - 1;
+if (times(inEditor) !== 1) fail(`insert failed (${times(inEditor)} copies)`); else ok('draft inserted once into LinkedIn editor');
 
 // ---- X fixture -------------------------------------------------------------
 const x = await ctx.newPage();
@@ -129,6 +167,10 @@ const dark = await x.locator('.notidem-host >> .root.dark').count();
 if (!dark) fail('dark theme not detected on X'); else ok('dark theme follows host page');
 await x.waitForTimeout(400);
 await x.screenshot({ path: path.join(SHOTS, 'x-panel.png') });
+await x.locator('.notidem-host >> .insert').click();
+await x.waitForTimeout(600);
+const inX = await x.textContent('[data-testid="tweetTextarea_0"]');
+if (times(inX) !== 1) fail(`X insert wrong (${times(inX)} copies)`); else ok('draft inserted once into an editor that repaints late');
 
 // ---- Popup -----------------------------------------------------------------
 const pop = await ctx.newPage();
@@ -147,6 +189,14 @@ await opt.goto(`chrome-extension://${extId}/src/ui/options.html#history`);
 await opt.waitForSelector('.hentry');
 await opt.screenshot({ path: path.join(SHOTS, 'options-history.png') });
 ok(`history entries: ${await opt.locator('.hentry').count()}`);
+
+// ---- Provider errors ---------------------------------------------------------
+await ctx.unroute('https://api.groq.com/**');
+await ctx.route('https://api.groq.com/**', (route) => route.fulfill({ status: 401, json: { error: { message: 'Invalid API Key' } } }));
+await pop.click('#generate');
+await pop.waitForSelector('.pp-error', { timeout: 5000 });
+const shown = await pop.textContent('.pp-error');
+if (!shown.includes('rejected your API key')) fail('unfriendly error: ' + shown); else ok('rejected key gets a readable message');
 
 // ---- v1 -> v2 migration -------------------------------------------------------
 await opt.evaluate(() => new Promise((r) => chrome.storage.local.set({ profile: { manualText: 'Old bio', tone: 'Dry', pdfText: 'CV text here', pdfName: 'cv.pdf' } }, r)));

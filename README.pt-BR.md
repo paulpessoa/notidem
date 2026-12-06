@@ -2,7 +2,7 @@
 
 # Notidem
 
-**O contrário de "idem".** Uma extensão open source para Chrome (Manifest V3) que rascunha respostas genuínas no LinkedIn e no X com a sua voz e o seu contexto, sempre revisadas por você antes de qualquer publicação.
+**O contrário de "idem".** Uma extensão open source para Chrome (Manifest V3) que rascunha respostas genuínas no LinkedIn e no X (e um rascunho rápido em qualquer site) com a sua voz e o seu contexto, sempre revisadas por você antes de qualquer publicação.
 
 ![Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-vanilla%20ES%20modules-F7DF1E?logo=javascript&logoColor=black)
@@ -13,23 +13,21 @@
 
 ![Banner do Notidem](extension/store-assets/promo-marquee-1400x560.png)
 
-## Demo
+**No ar:** [site do projeto](https://paulpessoa.github.io/notidem/) · [Chrome Web Store](https://chromewebstore.google.com/detail/eidmbbkdaelapnapieiglooellefjmld) (publica a versão 1.0.0; a 2.1.0 está neste repositório)
+
+## Demo e capturas
 
 [![Assista à demo do Notidem no YouTube](https://i.ytimg.com/vi/DzhSNTzGL8o/maxresdefault.jpg)](https://www.youtube.com/watch?v=DzhSNTzGL8o)
 
 *Passo a passo de 2 minutos, da instalação à primeira resposta (em inglês).*
 
-| Painel de resposta na página | Perfil e contexto |
+| Configurações | Popup (rascunho rápido) |
 |---|---|
-| ![Painel no LinkedIn](extension/store-assets/screenshot-4-linkedin.png) | ![Configurações de perfil](extension/store-assets/screenshot-1-profile.png) |
+| ![Configurações com perfil fictício](docs/screenshots/settings.png) | ![Popup com o rascunho rápido](docs/screenshots/popup.png) |
 
-*Artes da loja em `extension/store-assets/` (capturadas na v1; o [`docs/RELEASE-v2.md`](docs/RELEASE-v2.md) registra que precisam ser refeitas para o visual da v2).*
+![Painel de rascunho sobre uma página de teste local](docs/screenshots/panel-fixture.png)
 
-**Links**
-
-- Site do projeto (GitHub Pages): <https://paulpessoa.github.io/notidem/>
-- Página na Chrome Web Store (linkada pelo site do projeto): <https://chromewebstore.google.com/detail/eidmbbkdaelapnapieiglooellefjmld>
-- Pacote para instalação manual: [`docs/notidem-v2.0.zip`](docs/notidem-v2.0.zip) (veja [Instalação](#instalação))
+*Capturas da extensão 2.x com dados fictícios. O painel aparece sobre a página de teste de `scripts/fixtures/`, não sobre o site real. Site do projeto: [desktop](docs/screenshots/site-desktop.png), [mobile](docs/screenshots/site-mobile.png). As artes da loja em `extension/store-assets/` são anteriores ao redesign da v2.*
 
 ---
 
@@ -41,7 +39,7 @@ O Notidem ajuda a fazer o contrário: lê o post (ou a conversa) que você está
 
 > O Notidem é um assistente de escrita, não uma ferramenta de automação. Ele nunca publica, envia ou age por você. Você lê cada rascunho, edita e envia.
 
-A **versão 2.0** traz um redesign no estilo do LinkedIn (com modo escuro), suporte ao X / Twitter, contexto mais rico (arquivos e links), um editor de voz e um Quick draft que funciona em qualquer site.
+A **versão 2** traz um redesign no estilo do LinkedIn (com modo escuro), suporte ao X / Twitter, contexto mais rico (arquivos e links), um editor de voz e um Quick draft que funciona em qualquer site.
 
 ---
 
@@ -53,7 +51,7 @@ A **versão 2.0** traz um redesign no estilo do LinkedIn (com modo escuro), supo
 - **Seu contexto.** Nome, headline, sobre, tags de especialidade, objetivos, até 8 arquivos de contexto (PDF, TXT, MD; cada um pode ser ligado/desligado, PDF extraído localmente com pdf.js) e até 12 links de portfólio. As configurações mostram **What the AI sees**, o bloco exato de contexto enviado em cada requisição, e um medidor de força do perfil.
 - **Sua voz.** Presets de tom, descrição livre de estilo, palavras a evitar, política de emojis (nunca / acompanhar / às vezes) e amostras de escrita que o modelo imita.
 - **Prompts por rede.** Regras por plataforma (por exemplo, o limite rígido de 280 caracteres no X) e contador de caracteres ao vivo.
-- **Traga sua própria chave.** Groq, OpenAI, Gemini ou Anthropic. A chave é criptografada no seu dispositivo (AES-GCM) e enviada só para o provedor escolhido.
+- **Traga sua própria chave.** Groq, OpenAI, Gemini ou Anthropic (IDs de modelo em `extension/src/providers/registry.js`). A chave é criptografada no seu dispositivo (AES-GCM) e enviada só para o provedor escolhido.
 - **Histórico e portabilidade.** Rascunhos copiados ou inseridos ficam salvos localmente (últimos 200), com busca, filtro por rede e exportação em JSON. Exporte/importe o perfil (nunca com as chaves). Apague tudo com um clique.
 - **Votos de "Em breve".** Instagram, Facebook, Reddit, YouTube, Threads, Bluesky e TikTok têm um botão "I want this". Os votos são contados localmente (o envio anônimo está implementado, mas desativado neste build).
 
@@ -72,16 +70,16 @@ A **versão 2.0** traz um redesign no estilo do LinkedIn (com modo escuro), supo
 | Camada | Tecnologia | Por quê |
 |---|---|---|
 | Plataforma | Extensão Chrome, Manifest V3 | Background como service worker, CSP restrita, poucas permissões (`storage`, `activeTab`, `scripting`) |
-| Linguagem | JavaScript puro (ES modules no worker e nas páginas da extensão, IIFEs nos content scripts) | Sem bundler nem framework: o código publicado é o código-fonte, fácil de auditar, pacote de cerca de 448 KB |
+| Linguagem | JavaScript puro (ES modules no worker e nas páginas da extensão, IIFEs nos content scripts) | Sem bundler nem framework: o código publicado é o código-fonte, fácil de auditar |
 | UI da extensão | HTML + CSS custom properties (`src/ui/tokens.css`) | Um único conjunto de tokens para popup e configurações, claro/escuro via `prefers-color-scheme` |
 | UI na página | Shadow DOM + CSS em string (`src/content/ui-styles.js`) | O CSS do site não quebra o painel e o CSS do Notidem não vaza para o LinkedIn ou X |
 | Segredos em repouso | Web Crypto API, AES-GCM 256 (`src/lib/crypto.js`) | Nativo, sem dependência; as chaves ficam como texto cifrado no storage |
 | Persistência | `chrome.storage.local` (`src/lib/storage.js`) | Só local, nunca `storage.sync`; um wrapper tipado com migração de perfil v1 para v2 |
-| Leitura de arquivos | pdf.js 3.11.174, empacotado (`extension/vendor/`) | Extrai texto de currículo/portfólio localmente, sem upload |
-| Provedores de IA | Groq `llama-3.3-70b-versatile`, OpenAI `gpt-4o-mini`, Gemini `gemini-2.5-flash`, Anthropic `claude-haiku-4-5` via `fetch` | Traga sua própria chave, nenhum servidor do Notidem no caminho |
+| Leitura de arquivos | pdf.js 3.11.174, empacotado (`extension/vendor/`) | Extrai texto de currículo/portfólio localmente, sem upload (CVE-2024-4367 mitigada com `isEvalSupported: false`) |
+| Provedores de IA | Groq, OpenAI, Gemini e Anthropic via `fetch` (`extension/src/providers/registry.js`) | Traga sua própria chave, nenhum servidor do Notidem no caminho |
 | Analytics (desligado) | GA4 Measurement Protocol (`src/lib/analytics.js`) | Implementado com allow-list de parâmetros; desativado enquanto a config estiver vazia |
-| Testes | Smoke test com Playwright em Chromium headless (`scripts/smoke-test.mjs`) | Carrega a extensão, simula LinkedIn/X com fixtures e faz mock da API da Groq |
-| Empacotamento | Bash + `zip` (`scripts/build.sh`) | Valida a sintaxe de cada script com `node --check` e gera o zip da loja |
+| Testes | Testes de unidade em Node (`npm test`) + smoke test com Playwright em Chromium headless (`npm run smoke`) | Testes de unidade sem dependências; smoke test carrega a extensão com fixtures e provedor simulado |
+| Empacotamento | Script de build em Node (`npm run build`) | Valida a sintaxe de cada script com `node --check` e gera `dist/notidem-v2.1.0.zip` |
 
 ---
 
@@ -113,7 +111,7 @@ flowchart LR
 
 A chave de API nunca chega à página: os content scripts só enviam o texto do post e recebem o rascunho pronto; a montagem do prompt, a descriptografia da chave e as chamadas ao provedor acontecem no background worker.
 
-Os diagramas completos (componentes, fluxos de usuário, sequências de criptografia de chave e de geração, modelo de dados, estados do painel) estão em [`docs/architecture.pt-BR.md`](docs/architecture.pt-BR.md). A ilustração original do fluxo de dados está em [`docs/assets/data-flow.svg`](docs/assets/data-flow.svg).
+Os diagramas completos (componentes, fluxos de usuário, sequências de criptografia de chave e de geração, modelo de dados, estados do painel) estão em [`docs/architecture.pt-BR.md`](docs/architecture.pt-BR.md). O desenho do sistema (em inglês) está em [`docs/SYSTEM_DESIGN.md`](docs/SYSTEM_DESIGN.md) e a ilustração do fluxo de dados em [`docs/assets/data-flow.svg`](docs/assets/data-flow.svg).
 
 ---
 
@@ -123,23 +121,18 @@ Os diagramas completos (componentes, fluxos de usuário, sequências de criptogr
 
 - Google Chrome (ou outro navegador Chromium com suporte a MV3).
 - Uma chave de API de: [Groq](https://console.groq.com/keys), [OpenAI](https://platform.openai.com/api-keys), [Google AI Studio](https://aistudio.google.com/app/apikey) ou [Anthropic](https://console.anthropic.com/settings/keys).
-- Para o build: `bash`, `zip` e Node.js (usado para `node --check` e para ler a versão do manifest).
+- Para build e testes de unidade: Node.js (22.2+ para `npm test`, sem dependências).
 - Para o smoke test: o pacote `playwright` e um Chromium.
 
 ### Instalação
 
-**A partir do código (desenvolvimento):**
+A [Chrome Web Store](https://chromewebstore.google.com/detail/eidmbbkdaelapnapieiglooellefjmld) atualmente serve a versão 1.0.0. Para rodar a versão 2.1.0 a partir do código:
 
-1. Clone o repositório.
+1. Clone o repositório (ou baixe o [código em zip](https://github.com/paulpessoa/notidem/archive/refs/heads/main.zip) e descompacte).
 2. Abra `chrome://extensions` e ative o **Modo do desenvolvedor**.
 3. Clique em **Carregar sem compactação** e selecione a pasta `extension/`.
-
-**A partir do pacote:**
-
-1. Baixe o `notidem-vX.Y.Z.zip` mais recente em [Releases](https://github.com/paulpessoa/notidem/releases) (ou `docs/notidem-v2.0.zip` neste repositório).
-2. Descompacte e use **Carregar sem compactação** na pasta extraída, como acima.
-
-Depois abra as **Configurações** da extensão (abrem sozinhas na primeira instalação), adicione a chave do provedor, preencha perfil e voz, e vá ao LinkedIn ou X e clique no botão Notidem, ou selecione um texto em qualquer site e use o Quick draft do popup.
+4. Abra as **Configurações** da extensão (abrem sozinhas na primeira instalação), adicione a chave do provedor e preencha perfil e voz.
+5. Vá ao LinkedIn ou X e clique no botão Notidem, ou selecione um texto em qualquer site e use o Quick draft do popup.
 
 ### Variáveis de ambiente
 
@@ -152,21 +145,17 @@ Nenhuma. A extensão não tem backend nem `.env`. A única configuração de bui
 
 Leia [`docs/ANALYTICS.md`](docs/ANALYTICS.md) antes de ativar. As chaves de API são inseridas por cada usuário nas configurações e nunca fazem parte do build.
 
-### Build
+### Build e testes
 
 ```bash
-bash scripts/build.sh          # -> dist/notidem-v2.0.0.zip e uma cópia em docs/notidem-v2.0.zip
+npm test                       # testes de unidade (Node 22.2+, sem dependências)
+npm run build                  # confere a sintaxe e gera dist/notidem-v2.1.0.zip
+npm run smoke                  # smoke test em Chromium headless (precisa de playwright)
 ```
 
-### Testes
+Não há nada para instalar para rodar a extensão em si. O smoke test precisa de `playwright` e de um Chromium; defina `PLAYWRIGHT` (caminho do `index.mjs`), `CHROMIUM` (binário do navegador) e opcionalmente `SHOTS` (pasta para screenshots) para reutilizar uma instalação existente.
 
-```bash
-node scripts/smoke-test.mjs    # smoke tests em Chromium headless (precisa do playwright)
-```
-
-Se o `playwright` estiver instalado globalmente, crie o link antes: `ln -s "$(npm root -g)" scripts/node_modules`. Use `CHROMIUM=/caminho/do/chrome` para um binário específico e `SHOTS=/alguma/pasta` para escolher onde salvar os screenshots. O teste cobre: perfil + arquivo de contexto + link, salvar chave, voto em rede, o preview "What the AI sees", geração e inserção de comentário no LinkedIn, limite de 280 caracteres e tema escuro no X, Quick draft no popup, histórico e a migração de perfil v1 para v2.
-
-Os seletores são testados contra fixtures (`scripts/fixtures/`); sempre faça uma checagem manual nos sites reais, logado, antes de publicar (veja [`docs/RELEASE-v2.md`](docs/RELEASE-v2.md)).
+Os seletores são testados contra fixtures (`scripts/fixtures/`); sempre faça uma checagem manual nos sites reais, logado, antes de publicar (veja [`docs/RELEASE.md`](docs/RELEASE.md)).
 
 ---
 
@@ -222,11 +211,10 @@ notidem/
 │   ├── assets/icons/          # Ícones da extensão
 │   └── store-assets/          # Artes da Chrome Web Store (fora do zip)
 ├── scripts/
-│   ├── build.sh               # Checagem de sintaxe + zip para a loja
 │   ├── smoke-test.mjs         # Smoke test com Playwright
 │   └── fixtures/              # Páginas falsas de LinkedIn e X
-├── docs/                      # Site do projeto (GitHub Pages), políticas, guias, zip empacotado
-└── HANDOFF.md                 # Checklist / notas de continuidade da v2.0
+├── docs/                      # Site do projeto (GitHub Pages), políticas, guias, capturas
+└── package.json               # Scripts de testes de unidade, build e smoke test
 ```
 
 ---
@@ -237,26 +225,36 @@ notidem/
 |---|---|
 | [`docs/architecture.pt-BR.md`](docs/architecture.pt-BR.md) | Componentes, fluxos de usuário, diagramas de sequência, modelo de dados, trade-offs |
 | [`docs/design-system.pt-BR.md`](docs/design-system.pt-BR.md) | Tokens de cor, tipografia, componentes, modo escuro, acessibilidade |
+| [`docs/SYSTEM_DESIGN.md`](docs/SYSTEM_DESIGN.md) | Desenho do sistema e decisões técnicas (EN) |
 | [`docs/SECURITY.md`](docs/SECURITY.md) | Modelo de segurança e seus limites (EN) |
 | [`docs/PRIVACY.md`](docs/PRIVACY.md) | Política de privacidade, tabela de dados, LGPD/GDPR (EN) |
 | [`docs/PERMISSIONS.md`](docs/PERMISSIONS.md) | Por que cada permissão existe (EN) |
 | [`docs/ANALYTICS.md`](docs/ANALYTICS.md) | Como ativar o analytics opcional do GA4 (EN) |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | Entregue e próximos passos (EN) |
-| [`docs/RELEASE-v2.md`](docs/RELEASE-v2.md) | Notas da v2.0, checklist de QA manual, limitações conhecidas (EN) |
+| [`docs/RELEASE.md`](docs/RELEASE.md) | Notas de release, checklist de QA manual, limitações conhecidas (EN) |
 | [`docs/STORE-LISTING.md`](docs/STORE-LISTING.md) | Textos da página na Chrome Web Store (EN) |
-| [`HANDOFF.md`](HANDOFF.md) | Checklist do trabalho da v2.0 (EN) |
 | [`docs/index.html`](docs/index.html) | Código do site do projeto (landing page bilíngue) |
 
 ---
 
-## Roadmap
+## Estado e próximos passos
 
-Com base em [`docs/ROADMAP.md`](docs/ROADMAP.md) e nos itens abertos de [`docs/RELEASE-v2.md`](docs/RELEASE-v2.md):
+### Estado
+
+- A versão 2.1.0 está no repositório, ainda não publicada; a loja entrega a 1.0.0.
+- Testes de unidade e teste de fumaça em Chromium headless passam, com páginas locais e provedor simulado.
+- Os sites reais (LinkedIn e X) e as APIs dos provedores precisam de conferência manual antes de publicar: [`docs/RELEASE.md`](docs/RELEASE.md).
+- pdf.js 3.11.174 empacotado com a CVE-2024-4367 mitigada (`isEvalSupported: false`); atualização para 4.x ou superior pendente.
+- As imagens em `extension/store-assets/` são anteriores ao redesign 2.0.
+
+### Roadmap
+
+Com base em [`docs/ROADMAP.md`](docs/ROADMAP.md) e [`docs/RELEASE.md`](docs/RELEASE.md):
 
 - **Botão na página para as redes mais votadas.** Os votos decidem a próxima.
 - **Perfis por contexto.** Vozes diferentes para quando você é candidato, recrutador, vendedor ou está fazendo networking.
 - **IA hospedada opcional.** Um modelo opcional de créditos em que a chave fica num servidor e nunca no navegador. O "traga sua chave" continua gratuito e aberto.
-- Pendências de release: QA manual no LinkedIn e no X reais, logado; novos screenshots 1280x800 da v2 para a loja; ativar a contagem de votos no GA4 quando configurado.
+- **Pendências de release:** QA manual no LinkedIn e no X reais, logado; publicar a 2.1.0; atualizar o pdf.js; novos screenshots 1280x800 da v2 para a loja.
 
 ---
 
