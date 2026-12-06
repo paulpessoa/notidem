@@ -18,7 +18,7 @@ This document describes Notidem's security model honestly — including its limi
 3. **Local only** — stored in `chrome.storage.local`, never `chrome.storage.sync`, so it is never uploaded to the cloud.
 4. **Never logged** — the key is never written to the console or any log.
 5. **Strict Content Security Policy** in the manifest blocks remote code execution.
-6. **Minimal permissions** — `storage`, `activeTab`, `scripting`, the four AI provider hosts, and content scripts on LinkedIn and X only. No `web_accessible_resources`.
+6. **Minimal permissions** — `storage`, `activeTab`, `scripting`, the four AI provider hosts, a content script on LinkedIn, and X (x.com) only if the user turns it on, as an optional permission Chrome asks for at that moment. No `web_accessible_resources`.
 7. **One-click erase** — "Forget my keys" and "Clear all data".
 
 ## Honest limitation

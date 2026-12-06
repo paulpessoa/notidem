@@ -25,14 +25,21 @@ Used by the popup's **Quick draft**. When you click the Notidem toolbar icon, Ch
 
 Used together with `activeTab` to run a tiny read-only function in the current tab that returns the selected text (`window.getSelection()`). It is called when you open the popup (to prefill the box) or click "Use selected text". Nothing leaves the browser until you click Generate. Without `activeTab`, `scripting` cannot touch any page.
 
-## Content scripts on LinkedIn and X
+## Content script on LinkedIn
 
 ```
 https://www.linkedin.com/*
-https://x.com/*
 ```
 
-These run the script that detects the comment box or composer, adds the Notidem button, reads the visible text when you click Generate, and inserts the draft you approve. They do not run anywhere else. Other networks marked "Coming soon" have no content script.
+Runs the script that detects the comment box or composer, adds the Notidem button, reads the visible text when you click Generate, and inserts the draft you approve. It does not run anywhere else. Other networks marked "Coming soon" have no content script.
+
+## X (x.com): optional, asked only when you turn it on
+
+```
+optional_host_permissions: https://x.com/*
+```
+
+X support is off by default. Installing or updating Notidem does not ask for access to x.com. When you click "Turn on X" in Settings, Networks, Chrome shows its own prompt. If you accept, Notidem registers the same content script on x.com (button, panel, reading the visible post when you click Generate, inserting the approved draft). If you decline, nothing changes and nothing breaks: X stays off, and Quick draft in the popup still works on x.com with the text you select. "Turn off X" gives the access back to Chrome, and you can also revoke it from chrome://extensions.
 
 ## Content Security Policy and `connect-src`
 

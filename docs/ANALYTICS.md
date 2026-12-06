@@ -45,7 +45,7 @@ Note: the secret ships inside the extension and is visible to anyone who unzips 
 Then add `https://www.google-analytics.com` to `connect-src` in `extension/manifest.json`. `npm test` fails if you forget.
 
 ### 5. Bump the version and build
-1. Raise `version` in `extension/manifest.json` (for example `2.1.0`).
+1. Raise `version` in `extension/manifest.json` (for example `2.1.1`).
 2. Run `npm test` and `npm run build`.
 3. Run `npm run smoke`.
 

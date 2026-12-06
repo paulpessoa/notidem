@@ -5,6 +5,8 @@ import { PLATFORMS, PLATFORM_ORDER, STATUS_LABEL } from '../lib/platforms.js';
 import { composeProfile, GOALS, GOAL_PRESETS, TONE_PRESETS } from '../lib/prompt.js';
 import { MSG } from '../lib/messages.js';
 import { analyticsConfigured } from '../lib/analytics-config.js';
+import { cleanModelId } from '../providers/clients.js';
+import { hasXAccess, requestXAccess, removeXAccess } from '../lib/x-access.js';
 
 // pdfjsLib is provided globally by vendor/pdf.min.js (classic script).
 const pdfjsLib = globalThis.pdfjsLib;
@@ -332,12 +334,28 @@ function renderProviders(keys) {
           <button class="btn btn-tertiary sm eye" type="button" data-target="key-${id}">Show</button>
           <a class="btn btn-tertiary sm" href="${p.keyUrl}" target="_blank" rel="noopener">Get key ↗</a>
         </div>
+        <div class="provider-key provider-model-edit">
+          <input class="input" type="text" id="model-${id}" data-model="${id}" maxlength="100" placeholder="${esc(p.model)}" autocomplete="off" spellcheck="false" aria-label="${p.label} model id" value="${esc(prefs.models?.[id] || '')}" />
+          <span class="muted small">Model id. Leave empty for the default (${esc(p.model)}).</span>
+        </div>
       </div>`;
   }).join('');
 
   box.querySelectorAll('input[type="radio"]').forEach((r) => r.addEventListener('change', async () => {
     await savePrefs({ provider: r.value });
     renderProviders(await currentKeyInputs());
+  }));
+  box.querySelectorAll('[data-model]').forEach((input) => input.addEventListener('change', async () => {
+    const clean = cleanModelId(input.value);
+    if (input.value.trim() && !clean) {
+      input.value = '';
+      toast('That does not look like a model id. Using the default.');
+    } else {
+      input.value = clean;
+    }
+    const models = { ...(prefs.models || {}) };
+    if (clean) models[input.dataset.model] = clean; else delete models[input.dataset.model];
+    await savePrefs({ models });
   }));
   box.querySelectorAll('.eye').forEach((btn) => btn.addEventListener('click', () => {
     const input = $(btn.dataset.target);
@@ -381,6 +399,7 @@ $('forget-keys').addEventListener('click', async () => {
 
 async function renderPlatforms() {
   const interest = await storage.getInterest();
+  const xOn = await hasXAccess();
   const box = $('platforms');
   box.innerHTML = PLATFORM_ORDER.map((id) => {
     const p = PLATFORMS[id];
@@ -388,6 +407,9 @@ async function renderPlatforms() {
     const foot = p.status === 'soon'
       ? `<button class="btn btn-secondary sm vote" type="button" data-id="${id}" title="${analyticsConfigured() ? 'Sends 1 anonymous click' : 'Saved only in this browser'}">${votes ? 'Vote again' : 'I want this'}</button>
          ${votes ? `<span class="voted">✓ You voted${votes > 1 ? ` ×${votes}` : ''}</span>` : ''}`
+      : id === 'x'
+        ? `<button class="btn ${xOn ? 'btn-secondary' : 'btn-primary'} sm" type="button" id="x-toggle">${xOn ? 'Turn off X' : 'Turn on X'}</button>
+           <span class="muted small" id="x-state">${xOn ? 'On. Notidem can run on x.com.' : 'Off. Turning it on asks Chrome for access to x.com.'}</span>`
       : `<span class="muted small">${p.status === 'beta' ? 'Works today, but the site layout may change.' : 'Fully supported.'}</span>`;
     return `
       <div class="platform">
@@ -400,6 +422,26 @@ async function renderPlatforms() {
         <div class="platform-foot">${foot}</div>
       </div>`;
   }).join('');
+  $('x-toggle')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    if (xOn) {
+      await removeXAccess();
+      await chrome.runtime.sendMessage({ type: MSG.SYNC_X });
+      toast('X turned off. Reload open X tabs.');
+    } else {
+      const res = await requestXAccess(); // runs inside this click, as Chrome requires
+      if (res.ok) {
+        await chrome.runtime.sendMessage({ type: MSG.SYNC_X });
+        toast('X turned on. Reload open X tabs.');
+      } else {
+        toast(res.reason === 'denied'
+          ? 'Access to x.com was not granted, so X stays off. You can try again anytime.'
+          : 'Chrome could not ask for access to x.com. X stays off.');
+      }
+    }
+    renderPlatforms();
+  });
   box.querySelectorAll('.vote').forEach((btn) => btn.addEventListener('click', async () => {
     btn.disabled = true;
     await chrome.runtime.sendMessage({ type: MSG.VOTE_PLATFORM, payload: { platform: btn.dataset.id, surface: 'options' } });

@@ -55,6 +55,7 @@ const DEFAULTS = {
     defaultGoal: 'insight',
     defaultLength: 'medium',
     shareUsage: false,
+    models: {},   // { [providerId]: custom model id }; empty or missing = built-in default
   },
   [KEYS.HISTORY]: [],
   [KEYS.INTEREST]: {},

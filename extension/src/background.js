@@ -27,14 +27,26 @@ import {
 import { generateComment } from './providers/clients.js';
 import { PROVIDERS } from './providers/registry.js';
 import { track } from './lib/analytics.js';
+import { syncXContentScript } from './lib/x-access.js';
 
 chrome.runtime.onInstalled.addListener(({ reason }) => {
   if (reason === 'install') chrome.runtime.openOptionsPage();
   track(reason === 'install' ? 'install' : 'update', {}).catch(() => {});
+  syncXContentScript();
 });
+
+// X is optional: keep the registered content script in step with the permission,
+// including when the user revokes it from chrome://extensions.
+chrome.runtime.onStartup.addListener(() => { syncXContentScript(); });
+chrome.permissions.onAdded.addListener(() => { syncXContentScript(); });
+chrome.permissions.onRemoved.addListener(() => { syncXContentScript(); });
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   switch (message?.type) {
+    case MSG.SYNC_X:
+      syncXContentScript().then(sendResponse);
+      return true; // async
+
     case MSG.GENERATE:
       handleGenerate('comment', message.payload).then(sendResponse);
       return true; // async
@@ -155,7 +167,9 @@ async function handleGenerate(mode, payload = {}) {
       ? buildMessageUserPrompt({ transcript: payload.transcript, otherName: payload.otherName })
       : buildUserPrompt({ platform, postText: payload.postText, postAuthor: payload.postAuthor });
 
-    const comment = cleanOutput(await generateComment({ provider, apiKey, system, user }));
+    const comment = cleanOutput(await generateComment({
+      provider, apiKey, system, user, model: prefs.models?.[provider],
+    }));
     track('generate', { platform, mode, goal, length, provider, surface: payload.surface });
     return {
       ok: true,

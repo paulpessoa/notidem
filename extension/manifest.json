@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Notidem: thoughtful replies for LinkedIn & X",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "description": "The opposite of 'idem'. Draft genuine replies on LinkedIn and X in your own voice, with your context. Always reviewed by you.",
   "icons": {
     "16": "assets/icons/icon16.png",
@@ -23,6 +23,9 @@
     "https://generativelanguage.googleapis.com/*",
     "https://api.anthropic.com/*"
   ],
+  "optional_host_permissions": [
+    "https://x.com/*"
+  ],
   "background": {
     "service_worker": "src/background.js",
     "type": "module"
@@ -34,16 +37,6 @@
         "src/content/registry.js",
         "src/content/ui-styles.js",
         "src/content/platforms/linkedin.js",
-        "src/content/core.js"
-      ],
-      "run_at": "document_idle"
-    },
-    {
-      "matches": ["https://x.com/*"],
-      "js": [
-        "src/content/registry.js",
-        "src/content/ui-styles.js",
-        "src/content/platforms/x.js",
         "src/content/core.js"
       ],
       "run_at": "document_idle"

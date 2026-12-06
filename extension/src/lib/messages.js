@@ -11,5 +11,6 @@ export const MSG = {
   GET_PREFS: 'GET_PREFS',               // -> background; returns prefs object
   GET_STATUS: 'GET_STATUS',             // -> background; returns { hasProfile, hasKey, provider, goals, messageGoals, ... }
   VOTE_PLATFORM: 'VOTE_PLATFORM',       // -> background; payload: { platform, surface }
+  SYNC_X: 'SYNC_X',                     // -> background; re-register the X content script after the permission changed
   TRACK: 'TRACK',                       // -> background; payload: { name, params }
 };

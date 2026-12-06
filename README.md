@@ -13,7 +13,7 @@
 
 ![Notidem banner](extension/store-assets/promo-marquee-1400x560.png)
 
-**Live:** [project site](https://paulpessoa.github.io/notidem/) · [Chrome Web Store listing](https://chromewebstore.google.com/detail/eidmbbkdaelapnapieiglooellefjmld) (publishes version 1.0.0; version 2.1.0 lives in this repository)
+**Live:** [project site](https://paulpessoa.github.io/notidem/) · [Chrome Web Store listing](https://chromewebstore.google.com/detail/eidmbbkdaelapnapieiglooellefjmld) (publishes version 1.0.0; version 2.1.1 lives in this repository)
 
 ## Demo & Screenshots
 
@@ -79,7 +79,7 @@ Notidem helps with the opposite: it reads the post (or the conversation) you are
 | AI providers | Groq, OpenAI, Gemini, Anthropic via `fetch` (`extension/src/providers/registry.js`) | Bring-your-own-key, no Notidem server in the path |
 | Analytics (off) | GA4 Measurement Protocol (`src/lib/analytics.js`) | Built with an allow-list of enum params; disabled while the config is empty |
 | Testing | Node unit tests (`npm test`) + Playwright smoke test in headless Chromium (`npm run smoke`) | Unit tests need no dependencies; smoke test loads the unpacked extension with fixtures and mocked provider |
-| Packaging | Node build script (`npm run build`) | Syntax-checks every script with `node --check`, then builds `dist/notidem-v2.1.0.zip` |
+| Packaging | Node build script (`npm run build`) | Syntax-checks every script with `node --check`, then builds `dist/notidem-v2.1.1.zip` |
 
 ---
 
@@ -126,7 +126,7 @@ Full diagrams (components, user flows, key encryption and generation sequences, 
 
 ### Install
 
-The [Chrome Web Store](https://chromewebstore.google.com/detail/eidmbbkdaelapnapieiglooellefjmld) currently serves version 1.0.0. To run version 2.1.0 from source:
+The [Chrome Web Store](https://chromewebstore.google.com/detail/eidmbbkdaelapnapieiglooellefjmld) currently serves version 1.0.0. To run version 2.1.1 from source:
 
 1. Clone this repository (or download the [source archive](https://github.com/paulpessoa/notidem/archive/refs/heads/main.zip) and unzip it).
 2. Open `chrome://extensions` in Chrome and turn on **Developer mode**.
@@ -149,7 +149,7 @@ See [`docs/ANALYTICS.md`](docs/ANALYTICS.md) before turning it on. API keys are 
 
 ```bash
 npm test                       # unit tests (Node 22.2+, no dependencies)
-npm run build                  # syntax check, then dist/notidem-v2.1.0.zip
+npm run build                  # syntax check, then dist/notidem-v2.1.1.zip
 npm run smoke                  # headless Chromium smoke test (needs playwright)
 ```
 
@@ -241,7 +241,7 @@ notidem/
 
 ### Status
 
-- Version 2.1.0 in this repository, not yet published; the store still serves 1.0.0.
+- Version 2.1.1 in this repository, not yet published; the store still serves 1.0.0.
 - Unit tests and the headless Chromium smoke test pass. The smoke test uses local fixtures and a mocked provider.
 - Selectors for LinkedIn and X and the real provider APIs have to be checked by hand before releasing (see [`docs/RELEASE.md`](docs/RELEASE.md)).
 - pdf.js 3.11.174 is vendored. CVE-2024-4367 is mitigated with `isEvalSupported: false`; upgrading to 4.x or later (ES modules) is pending.
@@ -254,7 +254,7 @@ From [`docs/ROADMAP.md`](docs/ROADMAP.md) and [`docs/RELEASE.md`](docs/RELEASE.m
 - **In-page button for the most-voted networks.** Votes decide what comes next.
 - **Per-context profiles.** Different voices for when you're a candidate, a recruiter, in sales, or networking.
 - **Optional hosted AI.** An opt-in credits model where the key lives on a server and never in the browser. Bring-your-own-key stays free and open.
-- **Release chores:** manual QA on real, logged-in LinkedIn and X; publish 2.1.0; upgrade pdf.js; new 1280x800 store screenshots for v2.
+- **Release chores:** manual QA on real, logged-in LinkedIn and X; publish 2.1.1; upgrade pdf.js; new 1280x800 store screenshots for v2.
 
 ---
 
